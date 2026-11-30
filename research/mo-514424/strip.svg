@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 153" width="650" height="153" role="img" aria-labelledby="title desc"><title id="title">Two Delaunay triangulations with the same quadratic sum</title><desc id="desc">Two four-square strips each have two rising diagonals. In the first strip they occupy positions zero and three. In the second they occupy positions one and two.</desc><rect width="650" height="153" fill="#fff"/>
+<rect x="30" y="32" width="264" height="66" fill="#f2f7fa" stroke="#334453" stroke-width="1.5"/>
+<path d="M30 98L96 32" stroke="#00685e" stroke-width="2.7"/>
+<path d="M96 32v66" stroke="#6c7b85" stroke-width="1.2"/>
+<path d="M96 32L162 98" stroke="#805145" stroke-width="2.7"/>
+<path d="M162 32v66" stroke="#6c7b85" stroke-width="1.2"/>
+<path d="M162 32L228 98" stroke="#805145" stroke-width="2.7"/>
+<path d="M228 32v66" stroke="#6c7b85" stroke-width="1.2"/>
+<path d="M228 98L294 32" stroke="#00685e" stroke-width="2.7"/>
+<circle cx="30" cy="32" r="3" fill="#253942"/>
+<circle cx="30" cy="98" r="3" fill="#253942"/>
+<circle cx="96" cy="32" r="3" fill="#253942"/>
+<circle cx="96" cy="98" r="3" fill="#253942"/>
+<circle cx="162" cy="32" r="3" fill="#253942"/>
+<circle cx="162" cy="98" r="3" fill="#253942"/>
+<circle cx="228" cy="32" r="3" fill="#253942"/>
+<circle cx="228" cy="98" r="3" fill="#253942"/>
+<circle cx="294" cy="32" r="3" fill="#253942"/>
+<circle cx="294" cy="98" r="3" fill="#253942"/>
+<text x="162" y="125" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" fill="#253942">Rising at columns 0 and 3</text>
+<rect x="352" y="32" width="264" height="66" fill="#f2f7fa" stroke="#334453" stroke-width="1.5"/>
+<path d="M352 32L418 98" stroke="#805145" stroke-width="2.7"/>
+<path d="M418 32v66" stroke="#6c7b85" stroke-width="1.2"/>
+<path d="M418 98L484 32" stroke="#00685e" stroke-width="2.7"/>
+<path d="M484 32v66" stroke="#6c7b85" stroke-width="1.2"/>
+<path d="M484 98L550 32" stroke="#00685e" stroke-width="2.7"/>
+<path d="M550 32v66" stroke="#6c7b85" stroke-width="1.2"/>
+<path d="M550 32L616 98" stroke="#805145" stroke-width="2.7"/>
+<circle cx="352" cy="32" r="3" fill="#253942"/>
+<circle cx="352" cy="98" r="3" fill="#253942"/>
+<circle cx="418" cy="32" r="3" fill="#253942"/>
+<circle cx="418" cy="98" r="3" fill="#253942"/>
+<circle cx="484" cy="32" r="3" fill="#253942"/>
+<circle cx="484" cy="98" r="3" fill="#253942"/>
+<circle cx="550" cy="32" r="3" fill="#253942"/>
+<circle cx="550" cy="98" r="3" fill="#253942"/>
+<circle cx="616" cy="32" r="3" fill="#253942"/>
+<circle cx="616" cy="98" r="3" fill="#253942"/>
+<text x="484" y="125" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" fill="#253942">Rising at columns 1 and 2</text>
+</svg>
