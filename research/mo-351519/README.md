@@ -1,0 +1,19 @@
+# The exact worst case for cuts between adjacent layers
+
+The Lviv Scottish Book asks two questions about directed edges between consecutive horizontal layers. A cut deletes every edge with one chosen tail, or every edge with one chosen head. The target is to remove each edge from a marked vertex to an unmarked vertex. This is the version the author posted after rewriting the question on February 8, 2020. The earlier Lviv book problem describes a different geometric operation. [MathOverflow](https://mathoverflow.net/questions/351519) · [Revision history](https://mathoverflow.net/posts/351519/revisions)
+
+## Worst case for given layer sizes
+
+Take as many disjoint pairs between layers 1 and 2 as possible, then between the unused vertices of layer 2 and layer 3, and continue. Formally let x₀=0 and xᵢ=min(nᵢ−xᵢ₋₁,nᵢ₊₁). The maximum number of cut operations is the sum of the xᵢ. If one counts the initial graph as the first member of the sequence in the source definition, its maximum length is one greater. The computation takes one pass through the layer sizes.
+
+To see the bound, in layer i write hᵢ for the number of marked vertices. Every bad edge in strip i has one of hᵢ possible tails and one of nᵢ₊₁−hᵢ₊₁ possible heads. Cutting the smaller of those two sets deals with the whole strip. The resulting strip costs yᵢ satisfy yᵢ₋₁+yᵢ≤nᵢ. Among nonnegative allocations subject to these adjacent capacity constraints, the greedy allocation above maximizes the sum. To check greediness, increase the first allocation to its largest possible value, decreasing the next allocation only as far as the common middle-layer capacity requires. Each extra unit loses at most one unit in the next strip, and later constraints become easier. Induction gives the claimed maximum.
+
+For attainment, assign xᵢ₋₁ incoming vertices and xᵢ disjoint outgoing vertices at layer i; the capacity inequalities allow this. Mark the outgoing vertices. In each strip join the chosen tails to the next layer’s chosen heads in increasing horizontal order. These straight segments do not cross. Every edge goes from marked to unmarked, and the entire graph is a matching. A single cut removes at most one edge. Cutting once per edge therefore attains the displayed count for any placement of the layer points.
+
+## An optimum set of cuts in a given graph
+
+Retain only the directed edges from a marked vertex to an unmarked vertex. Regard their tails and heads as the two parts of a bipartite graph. A set of admissible cuts works exactly when the corresponding vertices cover all its edges. Thus a maximum bipartite matching and the alternating-path construction of Kőnig’s theorem yield an optimum set of cuts. This applies even when edges cross, or the graph is presented without a drawing.
+
+There is a direct procedure for the noncrossing layered graphs in the question. Sort each strip’s bad edges in their common order from left to right. Their tails and heads are both nondecreasing. For the first edge (a,b), if another edge has tail a and a different head, choose the tail cut a. In this case no other edge with head b can have a different tail, since the two other edges would cross. Otherwise choose the head cut b. Delete the edges incident with either a or b and repeat. The chosen cut covers all deleted edges. Keep each processed first edge. These edges share no endpoints within a strip, while cuts in different strips have distinct direction or layer. The retained edges certify optimality because a single cut covers at most one of them. Even rescanning the whole strip each time takes at most quadratically many pair inspections. A forward scan of the runs of equal endpoints gives a linear pass once the edges have been sorted.
+
+Lean 4.33.1 checked each of twenty-five audited theorems with only standard axioms. [Lean proof](Cuts.lean#L395)
