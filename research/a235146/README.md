@@ -11,10 +11,11 @@ In one step, factor the input, reverse the binary digits of each odd prime facto
 | 11 | 11,861,710,717 | 12,812,223,245 | [Proof](Index11.lean) |
 | 12 | 114,971,972,953 | 83,031,975,019 | [Proof](Index12.lean) |
 | 13 | 875,550,578,491 | 948,810,767,315 | [Proof](Index13.lean) |
+| 14 | 3,920,224,684,927 | 4,377,752,892,455 | [Proof](Index14.lean) |
 
 ## Verification
 
-Use Lean 4.33.1 with the formal-conjectures revision pinned by this branch. From the repository root, prepare the statement library and check the standalone proofs. The setup downloads the pinned toolchain and Mathlib cache. The first check builds the formal statement shared by all the files.
+Use Lean 4.33.1 with the formal-conjectures revision pinned by this branch. From the repository root, prepare the statement library and check the standalone proofs. The upstream setup uses the GitHub CLI signed in with `gh auth login` and downloads the Mathlib cache. The first check builds the formal statement shared by all the files.
 
 ```sh
 bash tools/oma.sh setup
@@ -35,4 +36,5 @@ Computations and Lean formalizations were contributed under **@Venkat-RJ**, with
 0748625835ab8f6a3094a857da7ecc042c3179d68fe0b36a8c6c71723611fa00  Index11.lean
 ca7d38042f488a5a05e2d54ba81ccf8a85a73950b3ecb74bf0590ea3a4e1f27f  Index12.lean
 778d1a17b0f80f4a2ecc3b036c6d774ef46156a74aea9081e79ade489c236231  Index13.lean
+bcdde141eb47692f606cbde20261952056270fb62758e00c501fec4dfe63347f  Index14.lean
 ```
