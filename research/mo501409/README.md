@@ -13,6 +13,21 @@ There are 109 missing positive integers through four billion. The largest is 5,3
 
 The original post names 27,968 as the last uniquely represented integer, then displays a representation of 27,986. Direct counting gives 17 representations at 27,968 and one at 27,986. Sun's OEIS entry already uses 27,986. [OEIS A387790](https://oeis.org/A387790)
 
+## Eight consecutive representations arbitrarily far out
+
+For every integer B, there is an L greater than B such that L through L+7 all have Sun's representation. The proof verifies eight consecutive offsets starting at 3,457,086. Each offset has the form S(i) + 2S(k). Adding the same S(j) to all eight offsets yields a new block arbitrarily far out.
+
+| Offset | i | k |
+| ---: | ---: | ---: |
+| 3,457,086 | 971 | 1 |
+| 3,457,087 | 10 | 704 |
+| 3,457,088 | 947 | 182 |
+| 3,457,089 | 254 | 686 |
+| 3,457,090 | 195 | 694 |
+| 3,457,091 | 166 | 697 |
+| 3,457,092 | 971 | 2 |
+| 3,457,093 | 962 | 117 |
+
 ## Reproduce the calculations
 
 ```sh
@@ -32,3 +47,10 @@ lake env lean ThroughMillion.lean
 ```
 
 The proof generates prime prefixes by trial division, certifies their values in the kernel, and proves that each set bit in the threefold shifted mask gives a representation with positive indices. Its final theorem is `PrimePrefixCoverage.through_million`. The axiom audit reports `propext`, `Classical.choice` and `Quot.sound`.
+
+The theorem `PrimePrefixCoverage.arbitrarily_far_blocks_of_eight` in `InfiniteBlocks.lean` uses the same three standard axioms. To check both files together, run the following from this directory inside the pinned environment.
+
+```sh
+lake env lean -o ThroughMillion.olean ThroughMillion.lean
+lake env sh -c 'LEAN_PATH=".:$LEAN_PATH" lean InfiniteBlocks.lean'
+```
