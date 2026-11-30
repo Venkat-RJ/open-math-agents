@@ -18,4 +18,4 @@ Taking the best possible generating set instead changes the question: the set of
 
 The accompanying Lean file proves the vertex-metric diameter comparison directly from the three shortest walks and specializes it to Mathlib’s undirected Cayley graph. The group-order, permutation and geometric edge-realization deductions above are written proofs.
 
-Lean 4.33.1 checked each of six metric lemmas with only standard axioms. [Lean proof of the Cayley graph diameter bound](Thin.lean#L100)
+Lean 4.33.1 checked each of six metric lemmas with only standard axioms. [Lean proof of the Cayley graph diameter bound](Thin.lean#L94)
