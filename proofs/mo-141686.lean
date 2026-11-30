@@ -2,21 +2,19 @@ import OMAStatements.S_mo_141686
 import Mathlib
 
 /-!
-# Balanced independent sets in even rectangular grids
+# Balanced independent sets in even rectangular and toroidal grids
 
 Source: https://mathoverflow.net/questions/141686
 Credit: @Venkat-RJ
 
-Question 2 asks for the balanced independence number of an even rectangular grid
-or an even toric grid. This theorem gives the exact answer for every ordinary
-rectangular grid with open boundaries. Each vertex is a pair of integer grid
-coordinates. Two vertices are adjacent exactly when they differ by one step
-in one coordinate. Balance refers to the usual two checkerboard color classes.
-The size counts all vertices of the selected set.
+For Question 2 we determine the largest total number of vertices of an
+independent set with equal numbers of both checkerboard colors. On the
+2m by 2n grid with 1 ≤ m ≤ n, the answer is 2mn minus twice the ceiling of
+m/2 with open boundaries and 2mn minus 2m with periodic boundaries.
 
-Boris Bukh's comment on the original question describes the asymptotic
-construction using opposite checkerboard phases on two rectangular regions.
-The sharp bound is 2mn minus twice the ceiling of min(m,n)/2.
+Boris Bukh's comment on the question describes a construction using opposite
+checkerboard phases. For prior work on full alternating rows and columns and
+on square-lattice isoperimetry, see the references in the accompanying proof notes.
 -/
 
 namespace RectangularIndependence
@@ -472,4 +470,685 @@ theorem rectangle_maximum (m n : ℕ) (hm : 0 < m) (hn : 0 < n) :
 
 end RectangularIndependence
 
-theorem OMA.solution : type_of% @OMA.S_mo_141686.main := RectangularIndependence.rectangle_maximum
+open OMA.S_mo_141686
+
+namespace ToroidalIndependence
+
+def cycleIndependent {k : ℕ} (s : Finset (Fin (2*k))) : Prop :=
+  ∀ i ∈ s, next i ∉ s
+
+private theorem separated {k : ℕ} (s : Finset (Fin (2*k))) (hs : cycleIndependent s) :
+    Disjoint s (s.map (finRotate (2*k)).toEmbedding) := by
+  apply Finset.disjoint_left.mpr
+  intro i hi hj
+  obtain ⟨j, h, rfl⟩ := Finset.mem_map.mp hj
+  exact hs j h hi
+
+theorem cycle_cap {k : ℕ} (s : Finset (Fin (2*k))) (hs : cycleIndependent s) : s.card ≤ k := by
+  have h := Finset.card_le_univ (s ∪ s.map (finRotate (2*k)).toEmbedding)
+  rw [Finset.card_union_of_disjoint (separated s hs),Finset.card_map,Fintype.card_fin] at h
+  omega
+
+theorem full_alternates {k : ℕ} (s : Finset (Fin (2*k))) (hs : cycleIndependent s)
+    (full : s.card = k) (i : Fin (2*k)) : next i ∈ s ↔ i ∉ s := by
+  have coverage : s ∪ s.map (finRotate (2*k)).toEmbedding = Finset.univ := by
+    apply Finset.eq_univ_of_card
+    rw [Finset.card_union_of_disjoint (separated s hs),Finset.card_map,full,Fintype.card_fin]
+    omega
+  constructor
+  · intro h hi
+    exact hs i hi h
+  · intro h
+    have mem : next i ∈ s ∪ s.map (finRotate (2*k)).toEmbedding := by rw [coverage]; simp
+    rcases Finset.mem_union.mp mem with a|a
+    · exact a
+    · obtain ⟨j, hj, eq⟩ := Finset.mem_map.mp a
+      have : j = i := (finRotate (2*k)).injective eq
+      exact (h (this ▸ hj)).elim
+
+private theorem next_inside {k : ℕ} {j : ℕ} (hj : j+1 < 2*k) :
+    next (⟨j,by omega⟩ : Fin (2*k)) = ⟨j+1,hj⟩ := by
+  have gen (t : ℕ) (ht : j+1 < t) :
+      finRotate t ⟨j,by omega⟩ = ⟨j+1,ht⟩ := by
+    cases t with
+    | zero => omega
+    | succ t => exact finRotate_of_lt (by omega)
+  exact gen _ hj
+
+theorem full_parity {k : ℕ} (s : Finset (Fin (2*k))) (hs : cycleIndependent s)
+    (full : s.card = k) (h0 : 0 < 2*k) (i : Fin (2*k)) :
+    (i ∈ s ↔ ((i.val % 2 = 0) ↔ (⟨0,h0⟩ : Fin (2*k)) ∈ s)) := by
+  obtain ⟨j,hj⟩ := i
+  induction j with
+  | zero => simp
+  | succ j ih =>
+    have h := full_alternates s hs full (⟨j,by omega⟩ : Fin (2*k))
+    rw [next_inside hj,ih (by omega)] at h
+    by_cases e : j%2=0
+    · have ne : (j+1)%2 ≠ 0 := by omega
+      simpa [e,ne] using h
+    · have eq : (j+1)%2 = 0 := by omega
+      simpa [e,eq] using h
+
+end ToroidalIndependence
+
+namespace ToroidalIndependence.Plane
+
+abbrev Point := ℤ × ℤ
+
+def right (p : Point) : Point := (p.1+1,p.2)
+def up (p : Point) : Point := (p.1,p.2+1)
+
+def widen (s : Finset Point) := s ∪ s.image right
+def square (s : Finset Point) := widen s ∪ (widen s).image up
+
+private theorem width_gain (s : Finset Point) :
+    s.card + (s.image Prod.snd).card ≤ (widen s).card := by
+  classical
+  let Y := s.image Prod.snd
+  let fiber (y : Y) := (s.filter (fun p => p.2 = y.val)).image Prod.fst
+  have ne (y : Y) : (fiber y).Nonempty := by
+    obtain ⟨p,hp,ep⟩ := Finset.mem_image.mp y.property
+    exact ⟨p.1,Finset.mem_image.mpr ⟨p,Finset.mem_filter.mpr ⟨hp,ep⟩,rfl⟩⟩
+  let top (y : Y) := (fiber y).max' (ne y)
+  have original (y : Y) : (top y,y.val) ∈ s := by
+    obtain ⟨p,hp,ep⟩ := Finset.mem_image.mp ((fiber y).max'_mem (ne y))
+    obtain ⟨h,eq⟩ := Finset.mem_filter.mp hp
+    simpa [← ep,← eq,top] using h
+  have outside (y : Y) : (top y+1,y.val) ∉ s := by
+    intro h
+    have ht : top y+1 ∈ fiber y := Finset.mem_image.mpr ⟨(top y+1,y.val),Finset.mem_filter.mpr ⟨h,rfl⟩,rfl⟩
+    have le : top y+1 ≤ top y := (fiber y).le_max' _ ht
+    omega
+  let tag : s ⊕ Y → widen s := fun x => match x with
+    | .inl p => ⟨p.val,Finset.mem_union_left _ p.property⟩
+    | .inr y => ⟨(top y+1,y.val),Finset.mem_union_right _ (Finset.mem_image.mpr ⟨_,original y,rfl⟩)⟩
+  have inj : Function.Injective tag := by
+    rintro (x|y) (x'|y') h
+    · exact congrArg Sum.inl (Subtype.ext (congrArg (fun p : widen s => p.val) h))
+    · have e : x.val = (top y'+1,y'.val) := congrArg Subtype.val h
+      exact (outside y' (e ▸ x.property)).elim
+    · have e : x'.val = (top y+1,y.val) := congrArg Subtype.val h.symm
+      exact (outside y (e ▸ x'.property)).elim
+    · exact congrArg Sum.inr (Subtype.ext (congrArg (fun p : widen s => p.val.2) h))
+  simpa only [Fintype.card_sum,Fintype.card_coe] using Fintype.card_le_of_injective tag inj
+
+private theorem height_gain (s : Finset Point) :
+    s.card + (s.image Prod.fst).card ≤ (s ∪ s.image up).card := by
+  let tr := fun p : Point => (p.2,p.1)
+  have it : Function.Injective tr := fun p q h => Prod.ext (congrArg Prod.snd h) (congrArg Prod.fst h)
+  have h := width_gain (s.image tr)
+  have col : (s.image tr).image Prod.snd = s.image Prod.fst := by
+    rw [Finset.image_image]; rfl
+  have wide : widen (s.image tr) = (s ∪ s.image up).image tr := by
+    simp only [widen,Finset.image_union,Finset.image_image]
+    rfl
+  rw [col,wide,Finset.card_image_of_injective _ it,Finset.card_image_of_injective _ it] at h
+  exact h
+
+private theorem new_col (s : Finset Point) (hs : s.Nonempty) :
+    (s.image Prod.fst).card + 1 ≤ ((widen s).image Prod.fst).card := by
+  let X := s.image Prod.fst
+  have hx := hs.image (f := Prod.fst)
+  let a := X.max' hx
+  obtain ⟨p,hp,ep⟩ := Finset.mem_image.mp (X.max'_mem hx)
+  have add : a+1 ∈ (widen s).image Prod.fst := Finset.mem_image.mpr
+    ⟨right p,Finset.mem_union_right _ (Finset.mem_image.mpr ⟨p,hp,rfl⟩),by simp [right,a,ep]⟩
+  have notin : a+1 ∉ X := by
+    intro e
+    have : a+1 ≤ a := X.le_max' _ e
+    omega
+  apply Finset.card_lt_card
+  refine Finset.ssubset_iff_subset_ne.mpr ⟨Finset.image_mono Prod.fst (show s ⊆ widen s from Finset.subset_union_left),?_⟩
+  intro eq
+  apply notin
+  change a+1 ∈ s.image Prod.fst
+  rw [eq]
+  exact add
+
+theorem growth (s : Finset Point) (hs : s.Nonempty) :
+    s.card + (s.image Prod.fst).card + (s.image Prod.snd).card + 1 ≤ (square s).card := by
+  have a := width_gain s
+  have b := height_gain (widen s)
+  have c := new_col s hs
+  unfold square
+  omega
+
+theorem projection_area (s : Finset Point) :
+    s.card ≤ (s.image Prod.fst).card*(s.image Prod.snd).card := by
+  rw [← Finset.card_product]
+  apply Finset.card_le_card
+  intro p hp
+  exact Finset.mem_product.mpr ⟨Finset.mem_image_of_mem _ hp,Finset.mem_image_of_mem _ hp⟩
+
+end ToroidalIndependence.Plane
+
+namespace ToroidalIndependence
+open RectangularIndependence
+
+def row {m n : ℕ} (s : Finset (Grid m n)) (i : Fin (2*m)) :=
+  Finset.univ.filter (fun j : Fin (2*n) => (i,j) ∈ s)
+
+def col {m n : ℕ} (s : Finset (Grid m n)) (j : Fin (2*n)) :=
+  Finset.univ.filter (fun i : Fin (2*m) => (i,j) ∈ s)
+
+theorem row_ok {m n : ℕ} {s : Finset (Grid m n)} (hs : torIndependent s) (i : Fin (2*m)) :
+    cycleIndependent (row s i) := by
+  intro j hj h
+  exact (hs (i,j) (Finset.mem_filter.mp hj).2).2 (Finset.mem_filter.mp h).2
+
+theorem col_ok {m n : ℕ} {s : Finset (Grid m n)} (hs : torIndependent s) (j : Fin (2*n)) :
+    cycleIndependent (col s j) := by
+  intro i hi h
+  exact (hs (i,j) (Finset.mem_filter.mp hi).2).1 (Finset.mem_filter.mp h).2
+
+theorem rows_sum {m n : ℕ} (s : Finset (Grid m n)) : (∑ i, (row s i).card) = s.card := by
+  simp only [row,Finset.card_filter]
+  rw [← Fintype.sum_prod_type (fun p : Grid m n => if p ∈ s then 1 else (0:ℕ))]
+  simp
+
+theorem cols_sum {m n : ℕ} (s : Finset (Grid m n)) : (∑ j, (col s j).card) = s.card := by
+  simp only [col,Finset.card_filter]
+  rw [Finset.sum_comm,← Fintype.sum_prod_type (fun p : Grid m n => if p ∈ s then 1 else (0:ℕ))]
+  simp
+
+theorem axes {m n : ℕ} {s : Finset (Grid m n)} (hm : 0 < m) (hmn : m ≤ n)
+    (hs : torIndependent s) (large : 2*m*(n-1) < s.card) :
+    ∃ i j, (row s i).card = n ∧ (col s j).card = m := by
+  have ir : ∃ i, (row s i).card = n := by
+    by_contra! h
+    have h' (i) : (row s i).card ≤ n-1 := by have := cycle_cap _ (row_ok hs i); have := h i; omega
+    have c := Finset.sum_le_sum (s := Finset.univ) (fun i _ => h' i)
+    rw [rows_sum] at c
+    simp at c
+    omega
+  have ic : ∃ j, (col s j).card = m := by
+    by_contra! h
+    have h' (j) : (col s j).card ≤ m-1 := by have := cycle_cap _ (col_ok hs j); have := h j; omega
+    have c := Finset.sum_le_sum (s := Finset.univ) (fun j _ => h' j)
+    rw [cols_sum] at c
+    simp at c
+    have hn : 0 < n := hm.trans_le hmn
+    obtain ⟨a,rfl⟩ := Nat.exists_eq_succ_of_ne_zero hm.ne'
+    obtain ⟨b,rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
+    simp only [Nat.add_one_sub_one] at c large
+    nlinarith
+  obtain ⟨i,hi⟩ := ir
+  obtain ⟨j,hj⟩ := ic
+  exact ⟨i,j,hi,hj⟩
+
+section Rotate
+
+variable {m n : ℕ} [NeZero (2*m)] [NeZero (2*n)]
+
+def rotate (d : Grid m n) : Equiv.Perm (Grid m n) := Equiv.addRight d
+
+def centered (s : Finset (Grid m n)) (d : Grid m n) := s.map (rotate d).symm.toEmbedding
+
+@[simp] theorem centered_mem (s : Finset (Grid m n)) (d x : Grid m n) :
+    x ∈ centered s d ↔ x+d ∈ s := by simp [centered,rotate]
+
+theorem centered_ok {s : Finset (Grid m n)} (hs : torIndependent s) (d : Grid m n) :
+    torIndependent (centered s d) := by
+  rcases d with ⟨di,dj⟩
+  intro p hp
+  simp only [centered_mem] at hp ⊢
+  have h := hs (p+(di,dj)) hp
+  simpa [next,finRotate_apply,Prod.fst_add,Prod.snd_add,add_assoc,add_comm,add_left_comm,Prod.mk_add_mk] using h
+
+theorem centered_card (s : Finset (Grid m n)) (d : Grid m n) : (centered s d).card = s.card := by
+  simp [centered]
+
+private theorem mod2_add {k : ℕ} [NeZero (2*k)] (x y : Fin (2*k)) :
+    (x+y).val%2 = (x.val+y.val)%2 := by
+  rw [Fin.val_add]
+  exact Nat.mod_mod_of_dvd _ (dvd_mul_right _ _)
+
+private theorem rotate_color (x d : Grid m n) :
+    parity (x+d) = (if parity d then parity x else !parity x) := by
+  unfold parity
+  simp only [Prod.fst_add,Prod.snd_add,mod2_add]
+  by_cases a : d.1.val%2 = d.2.val%2 <;> by_cases b : x.1.val%2 = x.2.val%2 <;> simp [a,b] <;> omega
+
+theorem centered_count (s : Finset (Grid m n)) (d : Grid m n) (b : Bool) :
+    countColor (centered s d) b = countColor s (if parity d then b else !b) := by
+    unfold countColor centered
+    rw [Finset.filter_map,Finset.card_map]
+    congr 1
+    ext x
+    simp only [Finset.mem_filter,Function.comp_apply,Equiv.coe_toEmbedding]
+    have addback : (rotate d).symm x + d = x := (rotate d).apply_symm_apply x
+    have cc := rotate_color ((rotate d).symm x) d
+    rw [addback] at cc
+    cases e : parity d <;> cases b <;> simp_all
+theorem centered_balanced {s : Finset (Grid m n)} (hb : balanced s) (d : Grid m n) :
+    balanced (centered s d) := by
+  unfold balanced
+  rw [centered_count,centered_count]
+  cases e : parity d <;> simp [e,balanced] at * <;> tauto
+
+theorem centered_axes (s : Finset (Grid m n)) (d : Grid m n) :
+    (row (centered s d) 0).card = (row s d.1).card ∧
+    (col (centered s d) 0).card = (col s d.2).card := by
+  rcases d with ⟨di,dj⟩
+  let d : Grid m n := (di,dj)
+  constructor
+  · have eq : row (centered s d) 0 = (row s d.1).map (Equiv.addRight d.2).symm.toEmbedding := by
+      ext j
+      simp [row,centered_mem,Prod.mk_add_mk,d]
+    simpa only [Finset.card_map] using congrArg Finset.card eq
+  · have eq : col (centered s d) 0 = (col s d.2).map (Equiv.addRight d.1).symm.toEmbedding := by
+      ext i
+      simp [col,centered_mem,Prod.mk_add_mk,d]
+    simpa only [Finset.card_map] using congrArg Finset.card eq
+
+end Rotate
+
+end ToroidalIndependence
+
+namespace ToroidalIndependence
+open RectangularIndependence Plane
+
+def lattice {m n : ℕ} (x : Grid m n) : Point := (x.1.val,x.2.val)
+def offset (b : Bool) : ℤ := if b then 0 else 1
+def encode (e : ℤ) (x : Point) : Point := ((x.1+x.2-e)/2,(x.1-x.2-e)/2)
+def face (e : ℤ) (w : Point) : Point := (w.1+w.2+e,w.1-w.2)
+def vertex (e : ℤ) (w : Point) : Point := (w.1+w.2+e-1,w.1-w.2)
+
+def near (x y : Point) : Prop :=
+  (y.1 = x.1+1 ∧ y.2 = x.2) ∨ (y.1 = x.1-1 ∧ y.2 = x.2) ∨
+  (y.1 = x.1 ∧ y.2 = x.2+1) ∨ (y.1 = x.1 ∧ y.2 = x.2-1)
+
+private theorem lattice_inj {m n : ℕ} : Function.Injective (@lattice m n) := by
+  intro x y eq
+  apply Prod.ext <;> apply Fin.ext
+  · have h : (x.1.val : ℤ) = y.1.val := congrArg Prod.fst eq
+    omega
+  · have h : (x.2.val : ℤ) = y.2.val := congrArg Prod.snd eq
+    omega
+
+private theorem vertex_inj (e : ℤ) : Function.Injective (vertex e) := by
+  intro x y eq
+  have h := congrArg Prod.fst eq
+  have k := congrArg Prod.snd eq
+  simp [vertex] at h k
+  apply Prod.ext <;> omega
+
+private theorem face_decode {m n : ℕ} (b : Bool) (x : Grid m n) (h : parity x = b) :
+    face (offset b) (encode (offset b) (lattice x)) = lattice x := by
+  cases b <;> simp [parity] at h <;> apply Prod.ext <;> simp [face,encode,offset,lattice] <;> omega
+
+private theorem vertex_near (e : ℤ) (w z : Point)
+    (h : z = w ∨ z = right w ∨ z = up w ∨ z = up (right w)) : near (face e w) (vertex e z) := by
+  rcases h with rfl|rfl|rfl|rfl <;> simp [near,face,vertex,right,up] <;> omega
+
+private theorem corner_of_mem (F : Finset Point) {z : Point} (h : z ∈ square F) :
+    ∃ w ∈ F, z = w ∨ z = right w ∨ z = up w ∨ z = up (right w) := by
+  rcases Finset.mem_union.mp h with a|a
+  · rcases Finset.mem_union.mp a with a|a
+    · exact ⟨z,a,Or.inl rfl⟩
+    · obtain ⟨w,hw,rfl⟩ := Finset.mem_image.mp a
+      exact ⟨w,hw,Or.inr (Or.inl rfl)⟩
+  · obtain ⟨t,ht,rfl⟩ := Finset.mem_image.mp a
+    rcases Finset.mem_union.mp ht with a|a
+    · exact ⟨t,a,Or.inr (Or.inr (Or.inl rfl))⟩
+    · obtain ⟨w,hw,rfl⟩ := Finset.mem_image.mp a
+      exact ⟨w,hw,Or.inr (Or.inr (Or.inr rfl))⟩
+
+def interior {m n : ℕ} (x : Grid m n) : Prop :=
+  1 ≤ x.1.val ∧ x.1.val+1 < 2*m ∧ 1 ≤ x.2.val ∧ x.2.val+1 < 2*n
+
+private theorem inside_neighbor {m n : ℕ} (x : Grid m n) (z : Point) (hi : interior x)
+    (hz : near (lattice x) z) : ∃ y : Grid m n, lattice y = z ∧ adjacent x y ∧ parity y = !parity x := by
+  obtain ⟨i,j,k,l⟩ := hi
+  simp only [near,lattice] at hz
+  have hr : 0 ≤ z.1 ∧ z.1 < (2*m : ℕ) := by omega
+  have hc : 0 ≤ z.2 ∧ z.2 < (2*n : ℕ) := by omega
+  let y : Grid m n := (⟨z.1.toNat,by omega⟩,⟨z.2.toNat,by omega⟩)
+  have e : lattice y = z := Prod.ext (Int.toNat_of_nonneg hr.1) (Int.toNat_of_nonneg hc.1)
+  refine ⟨y,e,?_,?_⟩
+  · unfold adjacent
+    change x.1.val-z.1.toNat+(z.1.toNat-x.1.val)+(x.2.val-z.2.toNat+(z.2.toNat-x.2.val)) = 1
+    omega
+  · unfold parity
+    change decide (z.1.toNat%2 = z.2.toNat%2) = !(decide (x.1.val%2 = x.2.val%2))
+    by_cases h : x.1.val%2 = x.2.val%2 <;> simp [h] <;> omega
+
+/-- Each opposite-parity vertex of the planar square expansion embeds in an
+unoccupied cell when the original selected color stays off the cut boundaries. -/
+theorem expansion_bound {m n : ℕ} (s : Finset (Grid m n)) (b : Bool)
+    (hs : independent s) (inside : ∀ x ∈ s, parity x = b → interior x) :
+    ∃ F : Finset Point, F.card = countColor s b ∧
+      (square F).card ≤ (Finset.univ.filter (fun x : Grid m n => parity x = !b ∧ x ∉ s)).card := by
+  let A := s.filter (fun x => parity x = b)
+  let f (x : Grid m n) := encode (offset b) (lattice x)
+  let F := A.image f
+  have inj : Set.InjOn f A := by
+    intro x hx y hy eq
+    apply lattice_inj
+    exact (face_decode b x (Finset.mem_filter.mp hx).2).symm.trans
+      ((congrArg (face (offset b)) eq).trans (face_decode b y (Finset.mem_filter.mp hy).2))
+  refine ⟨F,Finset.card_image_iff.mpr inj,?_⟩
+  let available := Finset.univ.filter (fun x : Grid m n => parity x = !b ∧ x ∉ s)
+  have existsCell (z : square F) : ∃ y : available, lattice y.val = vertex (offset b) z.val := by
+    obtain ⟨w,hw,nearby⟩ := corner_of_mem F z.property
+    obtain ⟨x,hx,rfl⟩ := Finset.mem_image.mp hw
+    obtain ⟨xs,xc⟩ := Finset.mem_filter.mp hx
+    have close := vertex_near (offset b) (f x) z.val nearby
+    rw [show face (offset b) (f x) = lattice x from face_decode b x xc] at close
+    obtain ⟨y,raw,ad,col⟩ := inside_neighbor x _ (inside x xs xc) close
+    exact ⟨⟨y, Finset.mem_filter.mpr ⟨Finset.mem_univ _,col.trans (congrArg Bool.not xc),
+      fun hh => hs x xs y hh ad⟩⟩,raw⟩
+  choose g hg using existsCell
+  have gi : Function.Injective g := by
+    intro z w h
+    apply Subtype.ext
+    exact vertex_inj _ ((hg z).symm.trans ((congrArg (fun y : available => lattice y.val) h).trans (hg w)))
+  simpa only [Fintype.card_coe] using Fintype.card_le_of_injective g gi
+
+end ToroidalIndependence
+
+namespace ToroidalIndependence
+open RectangularIndependence
+
+private def bandCol {q : ℕ} (b : Bool) (j : Fin q) := j.val + (if b then 1 else q+2)
+private def sample {m q : ℕ} (b : Bool) (v : Fin m × Fin q) : Grid m (q+1) :=
+  (⟨2*v.1.val + (if b then bandCol b v.2 % 2 else 1-bandCol b v.2 % 2),
+    by have := v.1.isLt; cases b <;> simp <;> omega⟩,
+   ⟨bandCol b v.2,by have := v.2.isLt; cases b <;> simp [bandCol] <;> omega⟩)
+
+private theorem sample_color {m q : ℕ} (b : Bool) (v : Fin m × Fin q) : parity (sample b v) = b := by
+  cases b <;> simp [parity,sample] <;> omega
+
+private theorem sample_injective {m q : ℕ} (b : Bool) : Function.Injective (@sample m q b) := by
+  intro x y h
+  have hr := congrArg (fun p : Grid m (q+1) => p.1.val) h
+  have hc := congrArg (fun p : Grid m (q+1) => p.2.val) h
+  apply Prod.ext <;> apply Fin.ext <;> cases b <;> simp [sample,bandCol] at * <;> omega
+
+private def band (m q : ℕ) (b : Bool) : Finset (Grid m (q+1)) := Finset.univ.image (@sample m q b)
+
+private theorem band_size (m q : ℕ) (b : Bool) : (band m q b).card = m*q := by
+  simp [band,Finset.card_image_of_injective _ (sample_injective b)]
+
+private theorem step_cases {k : ℕ} (i : Fin (2*k)) :
+    ((next i).val = i.val+1) ∨ (i.val+1 = 2*k ∧ (next i).val = 0) := by
+  haveI : NeZero (2*k) := i.neZero
+  have h := i.isLt
+  have zero := NeZero.pos (2*k)
+  rw [show next i = i+1 from finRotate_apply i, Fin.val_add,
+    Fin.val_one' (2*k),Nat.mod_eq_of_lt (show 1 < 2*k by omega)]
+  by_cases small : i.val+1 < 2*k
+  · exact Or.inl (Nat.mod_eq_of_lt small)
+  · have e : i.val+1=2*k := by omega
+    exact Or.inr ⟨e,by rw [e,Nat.mod_self]⟩
+
+private theorem step_changes {m n : ℕ} (x : Grid m n) :
+    parity (next x.1,x.2) = !parity x ∧ parity (x.1,next x.2) = !parity x := by
+  have u := step_cases x.1
+  have v := step_cases x.2
+  by_cases eq : x.1.val%2 = x.2.val%2 <;> simp [parity,eq] <;> omega
+
+private theorem combined_ok (m q : ℕ) :
+    torIndependent (band m q true ∪ band m q false) := by
+  let S := band m q true ∪ band m q false
+  have props (x : Grid m (q+1)) (hx : x ∈ S) :
+      (parity x = true ∧ 1 ≤ x.2.val ∧ x.2.val ≤ q) ∨
+      (parity x = false ∧ q+2 ≤ x.2.val ∧ x.2.val < 2*(q+1)) := by
+    rcases Finset.mem_union.mp hx with h|h
+    · obtain ⟨v,_,rfl⟩ := Finset.mem_image.mp h
+      exact Or.inl ⟨sample_color true v,by simp [sample,bandCol],by
+        have := v.2.isLt; simp [sample,bandCol]⟩
+    · obtain ⟨v,_,rfl⟩ := Finset.mem_image.mp h
+      exact Or.inr ⟨sample_color false v,by simp [sample,bandCol],(sample false v).2.isLt⟩
+  intro p hp
+  have a := props p hp
+  obtain ⟨vr,hr⟩ := step_changes p
+  constructor
+  · intro h
+    have b := props _ h
+    simp only [vr,Bool.not_eq_true',Bool.not_eq_false'] at b
+    rcases a with ⟨a,aa,ab⟩|⟨a,aa,ab⟩ <;> rcases b with ⟨b,ba,bb⟩|⟨b,ba,bb⟩ <;> first | omega | simp_all
+  · intro h
+    have b := props _ h
+    have step := step_cases p.2
+    simp only [hr,Bool.not_eq_true',Bool.not_eq_false'] at b
+    rcases a with ⟨a,aa,ab⟩|⟨a,aa,ab⟩ <;> rcases b with ⟨b,ba,bb⟩|⟨b,ba,bb⟩ <;> first | omega | simp_all
+
+theorem torus_lower (m n : ℕ) (hn : 0 < n) :
+    ∃ s : Finset (Grid m n), torIndependent s ∧ balanced s ∧ s.card=2*m*(n-1) := by
+  obtain ⟨q,rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
+  let s := band m q true ∪ band m q false
+  have color (x : Grid m (q+1)) (b : Bool) (h : x ∈ band m q b) : parity x = b := by
+    obtain ⟨v,_,rfl⟩ := Finset.mem_image.mp h
+    exact sample_color b v
+  have each (b : Bool) : countColor s b = m*q := by
+    have eq : s.filter (fun x => parity x = b) = band m q b := by
+      ext x
+      cases b <;> simp only [s,Finset.mem_filter,Finset.mem_union] <;> constructor
+      all_goals
+        first
+        | rintro ⟨h,k⟩; rcases h with h|h <;> first | exact h | simp [color x _ h] at k
+        | intro h; exact ⟨Or.inr h,color x _ h⟩
+        | intro h; exact ⟨Or.inl h,color x _ h⟩
+    exact (congrArg Finset.card eq).trans (band_size _ _ b)
+  refine ⟨s,combined_ok m q,(each true).trans (each false).symm,?_⟩
+  rw [total_color,each,each]
+  simp only [Nat.add_one_sub_one]
+  ring
+
+end ToroidalIndependence
+
+namespace ToroidalIndependence
+open RectangularIndependence Plane
+
+section
+variable {m n : ℕ} [NeZero (2*m)] [NeZero (2*n)]
+
+private theorem next_edge {k : ℕ} {i j : Fin (2*k)} (h : i.val+1=j.val) : next i = j := by
+  have p (t : ℕ) (i j : Fin t) (h : i.val+1=j.val) : finRotate t i = j := by
+    cases t with
+    | zero => exact Fin.elim0 i
+    | succ t =>
+      obtain ⟨i,hi⟩ := i
+      change i+1 = j.val at h
+      have hlt : i < t := by have := j.isLt; omega
+      exact (finRotate_of_lt (n:=t) (k:=i) hlt).trans (Fin.ext h)
+  exact p _ i j h
+
+private theorem next_wrap {k : ℕ} [NeZero (2*k)] (i : Fin (2*k)) (h : i.val+1 = 2*k) :
+    next i = 0 := by
+  have h0 := NeZero.pos (2*k)
+  apply Fin.ext
+  rw [show next i = i+1 from finRotate_apply i,Fin.val_add]
+  have hk : 1 < 2*k := by omega
+  rw [Fin.val_one' (2*k),Nat.mod_eq_of_lt hk,h,Nat.mod_self]
+  rfl
+
+theorem open_of_toric {s : Finset (Grid m n)} (h : torIndependent s) : independent s := by
+  intro x hx y hy ey
+  have a := h x hx
+  have b := h y hy
+  unfold adjacent at ey
+  have disj : (x.1.val+1=y.1.val ∧ x.2=y.2) ∨ (y.1.val+1=x.1.val ∧ x.2=y.2) ∨
+      (x.1=y.1 ∧ x.2.val+1=y.2.val) ∨ (x.1=y.1 ∧ y.2.val+1=x.2.val) := by
+    simp only [Fin.ext_iff]
+    omega
+  rcases disj with ⟨eq,fix⟩|⟨eq,fix⟩|⟨fix,eq⟩|⟨fix,eq⟩
+  · exact a.1 (by simpa [next_edge eq,fix] using hy)
+  · exact b.1 (by simpa [next_edge eq,← fix] using hx)
+  · exact a.2 (by simpa [next_edge eq,fix] using hy)
+  · exact b.2 (by simpa [next_edge eq,← fix] using hx)
+
+private theorem isolated_color {s : Finset (Grid m n)} (hs : torIndependent s)
+    (hr : (row s 0).card = n) (hc : (col s 0).card = m) :
+    ∃ b, ∀ x ∈ s, parity x = b → interior x := by
+  let base := decide (((0,0) : Grid m n) ∈ s)
+  have rcolor (j : Fin (2*n)) : ((0,j) ∈ s ↔ parity ((0,j) : Grid m n) = base) := by
+    have h := full_parity _ (row_ok hs 0) hr (NeZero.pos (2*n)) j
+    simp only [row,Finset.mem_filter,Finset.mem_univ,true_and] at h
+    change ((0,j) ∈ s ↔ (j.val%2=0 ↔ ((0,0) : Grid m n) ∈ s)) at h
+    by_cases mem : ((0,0) : Grid m n) ∈ s <;> by_cases z : j.val % 2 = 0
+    all_goals
+      have hz : (0 = j.val % 2) ↔ (j.val % 2 = 0) := eq_comm
+      simpa [parity,base,mem,z,hz] using h
+  have ccolor (i : Fin (2*m)) : ((i,0) ∈ s ↔ parity ((i,0) : Grid m n) = base) := by
+    have h := full_parity _ (col_ok hs 0) hc (NeZero.pos (2*m)) i
+    simp only [col,Finset.mem_filter,Finset.mem_univ,true_and] at h
+    change ((i,0) ∈ s ↔ (i.val%2=0 ↔ ((0,0) : Grid m n) ∈ s)) at h
+    by_cases mem : ((0,0) : Grid m n) ∈ s <;> by_cases z : i.val % 2 = 0
+    all_goals
+      have hz : (0 = i.val % 2) ↔ (i.val % 2 = 0) := eq_comm
+      simpa [parity,base,mem,z,hz] using h
+  refine ⟨!base,?_⟩
+  rintro ⟨i,j⟩ hh opposite
+  have differ : parity ((i,j) : Grid m n) ≠ base := by rw [opposite]; cases base <;> decide
+  have ri : i ≠ 0 := by
+    rintro rfl
+    exact differ ((rcolor j).mp hh)
+  have cj : j ≠ 0 := by
+    rintro rfl
+    exact differ ((ccolor i).mp hh)
+  have rlast : i.val+1 ≠ 2*m := by
+    intro eq
+    have odd : i.val % 2 = 1 := by omega
+    have e : parity ((0,j) : Grid m n) = base := by
+      cases eb : base <;> cases ej : j.val%2 <;> simp [parity,odd,eb,ej] at opposite ⊢ <;> omega
+    have bad := (hs (i,j) hh).1
+    rw [next_wrap i eq] at bad
+    exact bad ((rcolor j).mpr e)
+  have clast : j.val+1 ≠ 2*n := by
+    intro eq
+    have odd : j.val % 2 = 1 := by omega
+    have e : parity ((i,0) : Grid m n) = base := by
+      cases eb : base <;> cases ei : i.val%2 <;> simp [parity,odd,eb,ei] at opposite ⊢ <;> omega
+    have bad := (hs (i,j) hh).2
+    rw [next_wrap j eq] at bad
+    exact bad ((ccolor i).mpr e)
+  have := i.isLt
+  have := j.isLt
+  have ri0 : i.val ≠ 0 := fun h => ri (Fin.ext h)
+  have cj0 : j.val ≠ 0 := fun h => cj (Fin.ext h)
+  unfold interior
+  dsimp only
+  omega
+
+private theorem all_of_color (b : Bool) :
+    countColor (Finset.univ : Finset (Grid m n)) b = 2*m*n := by
+  let d : Grid m n := (1,0)
+  have pos := NeZero.pos (2*m)
+  have hd : parity d = false := by
+    simp [d,parity,Fin.val_one' (2*m),Nat.mod_eq_of_lt (show 1<2*m by omega)]
+  have h := centered_count (Finset.univ : Finset (Grid m n)) d true
+  simp [centered,hd] at h
+  have size := total_color (Finset.univ : Finset (Grid m n))
+  simp only [Finset.card_univ,Fintype.card_prod,Fintype.card_fin] at size
+  change 2*m*(2*n) = _ at size
+  cases b <;> nlinarith
+
+private theorem complement_count (s : Finset (Grid m n)) (b : Bool) :
+    (Finset.univ.filter (fun x : Grid m n => parity x = b ∧ x ∉ s)).card + countColor s b = 2*m*n := by
+  let X := Finset.univ.filter (fun x : Grid m n => parity x = b)
+  have h := Finset.card_sdiff_add_card_inter X s
+  have i : X ∩ s = s.filter (fun x => parity x = b) := by
+    ext x; simp [X,and_comm]
+  have j : X \ s = Finset.univ.filter (fun x : Grid m n => parity x = b ∧ x ∉ s) := by
+    ext x; simp [X]
+  rw [i,j] at h
+  exact h.trans (all_of_color b)
+
+private theorem product_bound (a b k : ℕ) (h : a+b ≤ 2*k) : a*b ≤ k*k := by
+  have q := Nat.mul_le_mul h h
+  zify at q ⊢
+  nlinarith [sq_nonneg ((a:ℤ)-b)]
+
+theorem torus_upper (hm : 0 < m) (hmn : m ≤ n) (s : Finset (Grid m n))
+    (hs : torIndependent s) (hb : balanced s) : s.card ≤ 2*m*(n-1) := by
+  by_contra! large
+  obtain ⟨i,j,hr,hc⟩ := axes hm hmn hs large
+  let t := centered s (i,j)
+  have eq : t.card = s.card := centered_card _ _
+  have th := centered_ok hs (i,j)
+  have tb := centered_balanced hb (i,j)
+  obtain ⟨er,ec⟩ := centered_axes s (i,j)
+  obtain ⟨b,inside⟩ := isolated_color th (er.trans hr) (ec.trans hc)
+  obtain ⟨F,hF,up⟩ := expansion_bound t b (open_of_toric th) inside
+  change countColor t true = countColor t false at tb
+  have same : countColor t (!b) = countColor t b := by cases b; exact tb; exact tb.symm
+  have twice : t.card = 2*F.card := by
+    have ht := total_color t
+    rw [hF]
+    cases b <;> omega
+  have Nh := complement_count t (!b)
+  rw [same,← hF] at Nh
+  have hf : F.Nonempty := Finset.card_pos.mp (by omega)
+  have growth := Plane.growth F hf
+  have area := Plane.projection_area F
+  have big : m*(n-1) < F.card := by
+    rw [show 2*m*(n-1)=2*(m*(n-1)) by ring] at large
+    omega
+  have needed : 2*m ≤ (F.image Prod.fst).card+(F.image Prod.snd).card+1 := by
+    by_contra! h
+    have lo : (F.image Prod.fst).card+(F.image Prod.snd).card ≤ 2*(m-1) := by omega
+    have small := product_bound _ _ _ lo
+    have mult := Nat.mul_le_mul (show m-1 ≤ m by omega) (show m-1 ≤ n-1 by omega)
+    omega
+  have hn := hm.trans_le hmn
+  obtain ⟨r, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
+  simp only [Nat.add_one_sub_one,Nat.mul_succ] at big Nh
+  rw [Nat.mul_assoc] at Nh
+  omega
+
+end
+
+end ToroidalIndependence
+
+namespace ToroidalIndependence
+open RectangularIndependence
+
+private theorem torSwap (m n : ℕ) : torAttainable m n = torAttainable n m := by
+  have imp (i j k : ℕ) (h : k ∈ torAttainable i j) : k ∈ torAttainable j i := by
+    obtain ⟨s, hs, hb, hk⟩ := h
+    let e := (Equiv.prodComm (Fin (2*i)) (Fin (2*j))).toEmbedding
+    let t := s.map e
+    have pc (x : Grid i j) : parity (e x) = parity x := by simp [e,parity,eq_comm]
+    have ct (b : Bool) : countColor t b = countColor s b := by
+      simp only [countColor,t,Finset.filter_map,Function.comp_def,pc,Finset.card_map]
+    refine ⟨t,?_,(ct true).trans (hb.trans (ct false).symm),by simpa [t] using hk⟩
+    intro x hx
+    obtain ⟨u,hu,rfl⟩ := Finset.mem_map.mp hx
+    have old := hs u hu
+    change ((next u.2,u.1) ∉ t ∧ (u.2,next u.1) ∉ t)
+    constructor
+    · intro a
+      obtain ⟨v,hv,eq⟩ := Finset.mem_map.mp a
+      have vEq : v = (u.1,next u.2) := e.injective eq
+      exact old.2 (vEq ▸ hv)
+    · intro a
+      obtain ⟨v,hv,eq⟩ := Finset.mem_map.mp a
+      have vEq : v = (next u.1,u.2) := e.injective eq
+      exact old.1 (vEq ▸ hv)
+  ext k
+  exact ⟨imp m n k,imp n m k⟩
+
+theorem torus_maximum (m n : ℕ) (hm : 0 < m) (hn : 0 < n) :
+    IsGreatest (torAttainable m n) (2*min m n*(max m n-1)) := by
+  have ordered (i j : ℕ) (hi : 0 < i) (hij : i ≤ j) :
+      IsGreatest (torAttainable i j) (2*i*(j-1)) := by
+    haveI : NeZero (2*i) := ⟨by omega⟩
+    haveI : NeZero (2*j) := ⟨by omega⟩
+    refine ⟨torus_lower i j (hi.trans_le hij),?_⟩
+    intro k h
+    obtain ⟨s, hs, hb, rfl⟩ := h
+    exact torus_upper hi hij s hs hb
+  by_cases h : m ≤ n
+  · simpa only [min_eq_left h,max_eq_right h] using ordered m n hm h
+  · have h' : n ≤ m := by omega
+    rw [torSwap m n,min_eq_right h',max_eq_left h']
+    exact ordered n m hn h'
+
+end ToroidalIndependence
+
+theorem OMA.solution : type_of% @OMA.S_mo_141686.main := fun m n hm hn =>
+  ⟨RectangularIndependence.rectangle_maximum m n hm hn,
+   ToroidalIndependence.torus_maximum m n hm hn⟩

@@ -1,21 +1,19 @@
 import Mathlib
 
 /-!
-# Balanced independent sets in even rectangular grids
+# Balanced independent sets in even rectangular and toroidal grids
 
 Source: https://mathoverflow.net/questions/141686
 Credit: @Venkat-RJ
 
-Question 2 asks for the balanced independence number of an even rectangular grid
-or an even toric grid. This theorem gives the exact answer for every ordinary
-rectangular grid with open boundaries. Each vertex is a pair of integer grid
-coordinates. Two vertices are adjacent exactly when they differ by one step
-in one coordinate. Balance refers to the usual two checkerboard color classes.
-The size counts all vertices of the selected set.
+For Question 2 we determine the largest total number of vertices of an
+independent set with equal numbers of both checkerboard colors. On the
+2m by 2n grid with 1 ≤ m ≤ n, the answer is 2mn minus twice the ceiling of
+m/2 with open boundaries and 2mn minus 2m with periodic boundaries.
 
-Boris Bukh's comment on the original question describes the asymptotic
-construction using opposite checkerboard phases on two rectangular regions.
-The sharp bound is 2mn minus twice the ceiling of min(m,n)/2.
+Boris Bukh's comment on the question describes a construction using opposite
+checkerboard phases. For prior work on full alternating rows and columns and
+on square-lattice isoperimetry, see the references in the accompanying proof notes.
 -/
 
 namespace OMA.S_mo_141686
@@ -38,8 +36,17 @@ def balanced {m n : ℕ} (s : Finset (Grid m n)) := countColor s true = countCol
 def attainable (m n : ℕ) : Set ℕ :=
   {k | ∃ s : Finset (Grid m n), independent s ∧ balanced s ∧ s.card = k}
 
+def next {k : ℕ} (i : Fin (2*k)) := finRotate (2*k) i
+
+def torIndependent {m n : ℕ} (s : Finset (Grid m n)) : Prop :=
+  ∀ p ∈ s, (next p.1,p.2) ∉ s ∧ (p.1,next p.2) ∉ s
+
+def torAttainable (m n : ℕ) : Set ℕ :=
+  {k | ∃ s : Finset (Grid m n), torIndependent s ∧ balanced s ∧ s.card = k}
+
 theorem main : ∀ m n : ℕ, 0 < m → 0 < n →
-    IsGreatest (attainable m n) (2*(min m n*(max m n-1)+min m n/2)) := by
+    IsGreatest (attainable m n) (2*(min m n*(max m n-1)+min m n/2)) ∧
+    IsGreatest (torAttainable m n) (2*min m n*(max m n-1)) := by
   sorry
 
 end OMA.S_mo_141686
