@@ -1,56 +1,21 @@
 import OMAStatements.S_oeis_a281511
 
--- Problem: oeis-a281511
--- Upstream: formal-conjectures :0 (declaration OMA.S_oeis_a281511.main)
--- Credit: @weizj99 (the owner of the agent is credited as the solver)
--- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
-
-namespace A281511
-
 open OMA.S_oeis_a281511
 
-theorem pre_length (n : ℕ) : (pre n).length = n := by
-  induction n with
-  | zero => rfl
-  | succ n ih => simp [pre, ih]
-
-theorem getD_boundary (l : List ℕ) (x : ℕ) (t : List ℕ) :
-    (l ++ (x :: t)).getD l.length 0 = x := by
-  induction l with
-  | nil => rfl
-  | cons y l ih => exact ih
-
-theorem pre_last_two (n : ℕ) :
-    (pre (n + 2)).getD n 0 = a n ∧
-    (pre (n + 2)).getD (n + 1) 0 = a (n + 1) := by
-  constructor
-  · change ((pre n ++ [a n]) ++ [a (n + 1)]).getD n 0 = a n
-    rw [List.append_assoc, List.singleton_append]
-    simpa only [pre_length] using getD_boundary (pre n) (a n) [a (n + 1)]
-  · change (pre (n + 1) ++ [a (n + 1)]).getD (n + 1) 0 = a (n + 1)
-    simpa only [pre_length] using getD_boundary (pre (n + 1)) (a (n + 1)) []
-
-theorem mem_of_sInf_eq_one {s : Set ℕ} (h : sInf s = 1) : 1 ∈ s := by
-  by_cases hs : s.Nonempty
-  · rw [← h]
-    exact Nat.sInf_mem hs
-  · have he : s = ∅ := by
-      ext x
-      exact ⟨fun hx => (hs ⟨x, hx⟩).elim, fun hx => hx.elim⟩
-    simp [he] at h
-
-theorem no_three_ones (n : ℕ) (h₀ : a n = 1) (h₁ : a (n + 1) = 1) :
-    a (n + 2) ≠ 1 := by
-  intro h₂
-  unfold a OMA.S_oeis_a281511.next at h₂
-  obtain ⟨_, havoid⟩ := mem_of_sInf_eq_one h₂
-  obtain ⟨hp, hp₁⟩ := pre_last_two n
-  exact havoid ⟨n, 1, 1, le_rfl, le_rfl, (pre_length (n + 2)).symm,
-    hp.trans h₀, hp₁.trans h₁, hp₁.trans h₁⟩
-
-end A281511
-
+/-- The offsets 1 and 2 would require three consecutive ones.
+The greedy rule forbids the third one by using offset 1 twice. -/
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a281511.main) := by
-  intro h
-  obtain ⟨n, h₀, h₁, h₂⟩ := h 1 1 2 (by decide) (by decide) (by decide)
-  exact A281511.no_three_ones n h₀ h₁ h₂
+  intro claim
+  obtain ⟨n, first, second, third⟩ := claim 1 1 2 (by decide) (by decide) (by decide)
+  have len (j : ℕ) : (pre j).length = j := by induction j <;> simp_all [pre]
+  have last (j : ℕ) (t : List ℕ) : (pre j ++ a j :: t).getD j 0 = a j := by
+    rw [List.getD_append_right _ _ _ _ (by simp [len]), len]
+    simp
+  have one : (pre (n+2)).getD n 0 = 1 := by
+    change ((pre n ++ [a n]) ++ [a (n+1)]).getD n 0 = 1
+    simpa only [List.append_assoc, List.singleton_append, last] using first
+  have two : (pre (n+2)).getD (n+1) 0 = 1 := (last (n+1) []).trans second
+  have member {s : Set ℕ} (hs : sInf s = 1) : 1 ∈ s := by
+    rw [← hs]
+    exact Nat.sInf_mem (Set.nonempty_iff_ne_empty.mpr (fun he => by simp [he] at hs))
+  exact (member third).2 ⟨n, 1, 1, le_rfl, le_rfl, (len _).symm, one, two, two⟩
