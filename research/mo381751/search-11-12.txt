@@ -1,0 +1,10 @@
+n 11 m 5 tested 0 candidate sets in 0 symmetry classes admissible None with proper crossing None
+n 11 m 6 tested 8 candidate sets in 1 symmetry classes admissible None with proper crossing None
+n 11 m 7 tested 1680 candidate sets in 210 symmetry classes admissible None with proper crossing None
+n 11 m 8 tested 1 candidate sets in 1 symmetry classes admissible ((0, 1), (1, 1), (2, 1), (3, 1), (4, 1), (5, 1), (6, 1), (7, 1), (8, 1), (4, 0), (4, 8)) with proper crossing ((0, 1), (1, 1), (2, 1), (3, 1), (4, 1), (5, 1), (6, 1), (7, 1), (8, 1), (4, 0), (4, 8))
+minimum 11 8 minimum with a proper crossing 8
+n 12 m 6 tested 0 candidate sets in 0 symmetry classes admissible None with proper crossing None
+n 12 m 7 tested 24 candidate sets in 3 symmetry classes admissible None with proper crossing None
+n 12 m 8 tested 5212 candidate sets in 668 symmetry classes admissible None with proper crossing None
+n 12 m 9 tested 1 candidate sets in 1 symmetry classes admissible ((0, 1), (1, 1), (2, 1), (3, 1), (4, 1), (5, 1), (6, 1), (7, 1), (8, 1), (9, 1), (4, 0), (4, 9)) with proper crossing ((0, 1), (1, 1), (2, 1), (3, 1), (4, 1), (5, 1), (6, 1), (7, 1), (8, 1), (9, 1), (4, 0), (4, 9))
+minimum 12 9 minimum with a proper crossing 9

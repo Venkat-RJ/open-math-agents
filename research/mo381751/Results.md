@@ -40,6 +40,9 @@ These numbers are exhaustive computer results with exact rational segment inters
 | 9 | 6 | 6 |
 | 10 | 7 | 7 |
 | 11 | 8 | 8 |
+| 12 | 9 | 9 |
+
+At 12 points, side 8 left 5,212 candidate sets after parallel-line pruning. Its 668 symmetry classes all failed. Side 9 admits the explicit construction with a proper crossing. The exact run is in search-11-12.txt.
 
 The search rejects configurations with the parallel-line obstruction, and identifies sets related by a symmetry of the square. For each remaining set, it tests all subsets and cyclic orders up to reversal. It splits the polygon into elementary edges at intersections, traces bounded faces, builds their point-contact graph and checks every possible area difference allowed by a two-coloring. A separate implementation using GEOS matched all face counts, areas and possible coloring differences on 677 test cycles, including nonsimple polygons.
 
@@ -53,5 +56,5 @@ Use the pinned Lean/Mathlib environment of Left to Solve for the Lean files. Bui
 
 ```sh
 python3 check_faces.py
-python3 minima.py 4 5 6 7 8 9 10 11
+python3 minima.py 4 5 6 7 8 9 10 11 12
 ```
