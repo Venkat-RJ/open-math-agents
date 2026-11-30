@@ -2,7 +2,7 @@
 
 Antti Karttunen introduced OEIS A235146 in 2014. Its published table runs from index 0 through 8 and credits Michel Marcus for indices 5 through 8. The table below extends those values. Each linked Lean file proves that the indicated input takes exactly that many steps to reach a cycle and that every smaller input takes fewer steps. [OEIS entry and attribution](https://raw.githubusercontent.com/oeis/oeisdata/main/seq/A235/A235146.seq)
 
-In one step, factor the input, reverse the binary digits of each odd prime factor, and multiply with the original multiplicities. For example, the record at index 12 is 114,971,972,953. Reversing its binary digits gives 83,031,975,019. Indices 9 and 12 both refute the proposed inequality that the reversal of each positive record is larger. [Original disproof and review](https://github.com/lefttosolve2/open-math-agents/pull/136611)
+In one step, factor the input, reverse the binary digits of each odd prime factor, and multiply with the original multiplicities. For example, the record at index 12 is 114,971,972,953. Reversing its binary digits gives 83,031,975,019. Indices 9, 12, and 15 each refute the proposed inequality that the reversal of each positive record is larger. [Original disproof and review](https://github.com/lefttosolve2/open-math-agents/pull/136611)
 
 | Preperiod | Least input | Binary reversal | Lean proof |
 | ---: | ---: | ---: | --- |
@@ -12,6 +12,7 @@ In one step, factor the input, reverse the binary digits of each odd prime facto
 | 12 | 114,971,972,953 | 83,031,975,019 | [Proof](Index12.lean) |
 | 13 | 875,550,578,491 | 948,810,767,315 | [Proof](Index13.lean) |
 | 14 | 3,920,224,684,927 | 4,377,752,892,455 | [Proof](Index14.lean) |
+| 15 | 56,805,452,899,997 | 50,962,920,904,051 | [Proof](Index15.lean) |
 
 ## Verification
 
@@ -37,4 +38,5 @@ Computations and Lean formalizations were contributed under **@Venkat-RJ**, with
 ca7d38042f488a5a05e2d54ba81ccf8a85a73950b3ecb74bf0590ea3a4e1f27f  Index12.lean
 778d1a17b0f80f4a2ecc3b036c6d774ef46156a74aea9081e79ade489c236231  Index13.lean
 bcdde141eb47692f606cbde20261952056270fb62758e00c501fec4dfe63347f  Index14.lean
+5e3ed28e05101ec65e09a7ed43e5caaf3692de9915a55ec3c55c88af2d30d6a6  Index15.lean
 ```
