@@ -19,3 +19,9 @@ Write $U$ and $W$ for the matrix images of $i$ and $w$. Then $U^2=-1$, so $U$ ha
 The two cyclic reduction images have four and six elements, so they are not conjugate. The first image consists entirely of diagonal matrices and therefore belongs to the standard upper triangular Borel subgroup. There are arbitrarily large primes congruent to 1 modulo 4.
 
 [Reductions.lean](Reductions.lean) verifies the algebra isomorphism, the two generator formulas, their orders, and diagonality at arbitrarily large primes. The identification of the two maximal orders and their full unit groups is Voight’s published example.
+
+## Full Lean disproof of eventual Borel avoidance
+
+[Complete.lean](Complete.lean) also proves the eventual-Borel counterexample directly from Mathlib. In the basis $1,t,i,ti$ with $t=(1+j)/2$, the rational algebra has the integral order with integer coordinates. If a larger order contained it, finite generation would bound the coordinate denominators of all powers of each of its elements. The reduced norm of every element must therefore be integral. Applying this to $1+x$ also makes the reduced trace of $x$ integral. Pairing against the four integral basis vectors leaves only a congruence $a^2+c^2=0$ modulo 11, whose unique solution is $a=c=0$ modulo 11. This proves the original lattice is maximal.
+
+The proof then classifies every integral unit, constructs the surjective reduction with kernel $pO$, and shows every unit is diagonal at arbitrarily large primes $p$. Its final theorem quantifies over finite-dimensional rational central simple algebras and full maximal orders. The separately stated result comparing the two different orders still uses Voight's computation of the second unit group. [Upstream source statement under review](https://github.com/lefttosolve2/open-math-agents/pull/148859)
