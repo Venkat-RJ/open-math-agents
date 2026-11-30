@@ -1,61 +1,34 @@
 import OMAStatements.S_oeis_a187873
 
-lemma OMA.inf_a187873 (n : ℕ) : {p : ℕ | p.Prime ∧ n ^ 2 < p}.Infinite := by
-  apply Set.infinite_of_not_bddAbove
-  rintro ⟨m, hm⟩
-  obtain ⟨p, hp1, hp2⟩ := Nat.exists_infinite_primes (m + n ^ 2 + 1)
-  have := hm (show p ∈ {p : ℕ | p.Prime ∧ n ^ 2 < p} from ⟨hp2, by omega⟩)
-  omega
+open OMA.S_oeis_a187873
 
-lemma OMA.two_a187873 (n : ℕ) : n ^ 2 < Nat.nth (fun p => p.Prime ∧ n ^ 2 < p) 0 ∧
-    Nat.nth (fun p => p.Prime ∧ n ^ 2 < p) 0 < OMA.S_oeis_a187873.a n ∧
-    (Nat.nth (fun p => p.Prime ∧ n ^ 2 < p) 0).Prime ∧ (OMA.S_oeis_a187873.a n).Prime := by
-  have hi := OMA.inf_a187873 n
-  have h0 := Nat.nth_mem_of_infinite hi 0
-  have h1 := Nat.nth_mem_of_infinite hi 1
-  have hlt := Nat.nth_strictMono hi (show 0 < 1 by norm_num)
-  exact ⟨h0.2, hlt, h0.1, h1.1⟩
-
-lemma OMA.par_a187873 {p : ℕ} (hp : p.Prime) (h : 2 < p) : p % 2 = 1 := by
-  rcases hp.eq_two_or_odd with h2 | h2 <;> omega
-
+/-- Count the primes in the three positions following a square.
+Any two of them must occupy the first and third positions. -/
 theorem OMA.solution : type_of% @OMA.S_oeis_a187873.main := by
-  have key : ∀ n : ℕ, 1 < n → n ^ 2 + 3 ≤ OMA.S_oeis_a187873.a n := by
-    intro n hn
-    obtain ⟨h0, h01, hp0, hp1⟩ := OMA.two_a187873 n
-    by_contra hc
-    have hn2 : 4 ≤ n ^ 2 := by nlinarith
-    have e0 : Nat.nth (fun p => p.Prime ∧ n ^ 2 < p) 0 = n ^ 2 + 1 := by omega
-    have e1 : OMA.S_oeis_a187873.a n = n ^ 2 + 2 := by omega
-    rw [e0] at hp0; rw [e1] at hp1
-    have := OMA.par_a187873 hp0 (by omega)
-    have := OMA.par_a187873 hp1 (by omega)
-    omega
-  refine ⟨key, fun n hn => ⟨fun h => ?_, fun ⟨hq1, hq3⟩ => ?_⟩⟩
-  · obtain ⟨h0, h01, hp0, hp1⟩ := OMA.two_a187873 n
-    have hn2 : 4 ≤ n ^ 2 := by nlinarith
-    rw [h] at hp1 h01
-    have h3 := OMA.par_a187873 hp1 (by omega)
-    refine ⟨?_, hp1⟩
-    rcases (show Nat.nth (fun p => p.Prime ∧ n ^ 2 < p) 0 = n ^ 2 + 1 ∨
-        Nat.nth (fun p => p.Prime ∧ n ^ 2 < p) 0 = n ^ 2 + 2 by omega) with e | e
-    · rwa [e] at hp0
-    · rw [e] at hp0
-      have := OMA.par_a187873 hp0 (by omega)
-      omega
-  · have hn2 : 4 ≤ n ^ 2 := by nlinarith
-    have h1 := OMA.par_a187873 hq1 (by omega)
-    have h2 : ¬ (n ^ 2 + 2).Prime := fun h => by
-      have := OMA.par_a187873 h (by omega)
-      omega
-    have hc : Nat.count (fun p => p.Prime ∧ n ^ 2 < p) (n ^ 2 + 3) = 1 := by
-      have hz : Nat.count (fun p => p.Prime ∧ n ^ 2 < p) (n ^ 2 + 1) = 0 := by
-        rw [Nat.count_eq_card_filter_range, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-        intro x hx
-        simp only [Finset.mem_range] at hx
-        omega
-      rw [show n ^ 2 + 3 = n ^ 2 + 1 + 1 + 1 by ring, Nat.count_succ, Nat.count_succ, hz]
-      simp [hq1, h2]
-    have := Nat.nth_count (p := fun p => p.Prime ∧ n ^ 2 < p) (n := n ^ 2 + 3) ⟨hq3, by omega⟩
-    rw [hc] at this
-    exact this
+  suffices h : ∀ n : ℕ, 1 < n → n^2+3 ≤ a n ∧ (a n = n^2+3 ↔ n ∈ A080149) from
+    ⟨fun n hn => (h n hn).1, fun n hn => (h n hn).2⟩
+  intro n hn
+  let m := n^2
+  have hm : 4 ≤ m := by dsimp [m]; nlinarith
+  let P := fun p : ℕ => p.Prime ∧ m < p
+  have hi : (Set.ofPred P).Infinite := by
+    apply Set.infinite_of_not_bddAbove
+    rintro ⟨u, hu⟩
+    obtain ⟨p, hp, prime⟩ := Nat.exists_infinite_primes (u+m+1)
+    exact (show p ≤ u from hu (show P p from ⟨prime, by omega⟩)).not_gt (by omega)
+  have empty : Nat.count P m = 0 := by
+    rw [Nat.count_eq_card_filter_range, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+    simpa [P] using (fun (x : ℕ) (hx : x < m) => show x.Prime → ¬m<x by omega)
+  have sep (x : ℕ) (hx : 2 < x) (h : x.Prime) : ¬ (x+1).Prime := by
+    intro h'
+    rcases h.eq_two_or_odd with h|h <;> rcases h'.eq_two_or_odd with h'|h' <;> omega
+  have h12 := sep (m+1) (by omega)
+  have h23 := sep (m+2) (by omega)
+  change m+3 ≤ Nat.nth P 1 ∧ (Nat.nth P 1 = m+3 ↔ (m+1).Prime ∧ (m+3).Prime)
+  rw [← Nat.count_le_iff_le_nth hi]
+  have upper := @Nat.lt_nth_iff_count_lt P _ hi 1 (m+4)
+  have lower := @Nat.count_le_iff_le_nth P _ hi (m+3) 1
+  simp only [Nat.count_succ, empty] at upper lower ⊢
+  simp only [P, lt_self_iff_false, and_false, ite_false, Nat.lt_add_one, Nat.lt_add_of_pos_right (by decide : 0 < 2),
+    Nat.lt_add_of_pos_right (by decide : 0 < 3), and_true] at upper lower ⊢
+  split_ifs at * <;> simp_all <;> omega
