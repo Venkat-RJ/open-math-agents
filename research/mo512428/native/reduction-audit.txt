@@ -1,0 +1,3 @@
+accepted
+kernel accepted; axioms within propext, Classical.choice, Quot.sound
+'OMA.R_mo_512428_R1.main' depends on axioms: [propext, Classical.choice, Quot.sound]
