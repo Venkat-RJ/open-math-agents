@@ -6,7 +6,7 @@ Let e(n) be the fewest edges in a simple undirected graph on n vertices with dia
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | Minimum edges | 2 | 3 | 4 | 7 | 9 | 11 | 14 | 15 | 18 | 21 | 24 | 28 | 30 |
 
-The Lean file checks a concrete graph at every order. It also proves optimality at orders 3, 4, 5, 6, 7, 8, 10, 11, 14, and 15. The arguments below supply lower bounds for the other three entries. A separate enumeration verified every minimum.
+The theorem practical_table in VerifiedTable.lean gives each edge count, a graph attaining it, and a proof that every competing graph has at least as many edges. Lean checked the entire table with propext, Classical.choice and Quot.sound. A separate enumeration reproduced every minimum. The three counting arguments below cover the orders where the basic degree-sum inequalities are insufficient.
 
 The MathOverflow question reports a search through order eight. The degree cap follows the usual definition of the extremal function e(n, k, 2). At order ten, the Petersen graph has fifteen edges and maximum degree three. Requiring maximum degree *equal* to four at order ten raises the minimum to sixteen. Adding any missing edge to the Petersen graph achieves it, and any ten-vertex candidate with fifteen edges must have degree three everywhere by the two-step bound. [MathOverflow 66384](https://mathoverflow.net/questions/66384) · [Fan Chung, section 3](https://fanchung.ucsd.edu/mypaps/fanpap/85docn.PDF)
 
