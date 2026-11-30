@@ -1,0 +1,8 @@
+side 6 points 13 survivors 0
+side 7 points 13 survivors 0
+side 8 points 13 survivors 20
+side 9 points 13 survivors 1704
+side 8: 20 configurations, 5 symmetry classes, 5 rejected by an explicit certified polygon
+side 9: 1704 configurations, 213 symmetry classes, 213 rejected by an explicit certified polygon
+848 strictly convex five-sets independently checked by exact face enumeration; 96 six-point survivors matched exactly
+Side 10: the m+3 point construction admits a proper crossing. Both minima for 13 points equal 10.

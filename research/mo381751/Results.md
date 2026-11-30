@@ -41,6 +41,7 @@ These numbers are exhaustive computer results with exact rational segment inters
 | 10 | 7 | 7 |
 | 11 | 8 | 8 |
 | 12 | 9 | 9 |
+| 13 | 10 | 10 |
 
 At 12 points, side 8 left 5,212 candidate sets after parallel-line pruning. Its 668 symmetry classes all failed. Side 9 admits the explicit construction with a proper crossing. The exact run is in search-11-12.txt.
 
@@ -57,4 +58,24 @@ Use the pinned Lean/Mathlib environment of Left to Solve for the Lean files. Bui
 ```sh
 python3 check_faces.py
 python3 minima.py 4 5 6 7 8 9 10 11 12
+```
+
+
+## Thirteen points
+
+The minimum at thirteen points is ten under both conventions in the table. Five sites in strictly convex position are already forbidden. The pentagram formed from their diagonals has a central pentagon touching each tip, and adjacent tips touch each other at a crossing. Those three bounded faces form a triangle in the face-contact graph and cannot be two-colored.
+
+The C++ program enumerates increasing subsets, pruning two different parallel occupied lines and convex five-point subsets. Both obstructions persist in every superset. It detects strict convexity by two monotone chains. An independent test on the grid of side three used point-in-triangle tests and exact polygon faces. All 848 strictly convex five-site subsets failed the face-coloring check, and both enumerators returned the same 96 six-point candidate sets.
+
+For thirteen sites, sides six and seven left no candidates. Side eight left 20 candidates in five square-symmetry classes. Side nine left 1,704 candidates in 213 classes. For every class, a certificate gives a cyclic order of selected vertices with a proper crossing for which two-coloring is impossible or a legal coloring gives equal areas. The certificates can be rechecked with exact rational coordinates. The published construction on side ten contains thirteen sites and admits a proper crossing.
+
+For example, reproduce the largest exclusion from this directory using the following commands. Site ID equals x times the number of sites on a side plus y.
+
+```sh
+c++ -std=c++17 -O3 prune.cpp -o prune
+./prune 9 13 > sites-9-13.txt
+python3 verify_survivors.py 9 sites-9-13.txt recreated-9-13.jsonl
+cmp recreated-9-13.jsonl certificates-9-13.jsonl
+./prune 3 6 > sites-3-6.txt
+python3 verify_pruning.py sites-3-6.txt
 ```
