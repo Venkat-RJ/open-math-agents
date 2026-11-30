@@ -9,3 +9,7 @@ A comment by the original question’s author gives a negative answer over ℤ�
 The Lean proof directly uses the polynomial inclusion in the formal power series ring. For each matrix M reducing to I, write M=I+TB. In characteristic five its fifth-power iterates satisfy M^(5^k)=I+T^(5^k)B^(5^k). Every fixed coefficient of the second term eventually vanishes. This proves the required pro-5 condition for every discrete quotient. The closed matrix embedding is the inclusion of the determinant-one group into the full invertible matrix group.
 
 Venkat-RJ and Codex constructed this positive-characteristic example and formalized it. The pinned Lean 4.33.1 audit checked 19 named theorems. [Full proof](TorsionCounterexample.lean)
+
+## Every prime in dimension three
+
+For each prime p the six elementary matrices I+T Eᵢⱼ, with i and j distinct in {1,2,3}, topologically generate a closed pro-p subgroup of GL₃(Fₚ[[T]]) with no open solvable subgroup. All six generators have pth power one. Their commutators produce I+T^(2^d) Eᵢⱼ in the dth derived subgroup for every d. The nonzero formal monomial shows directly that the derived series never reaches the trivial group. Thirteen named Lean 4.33.1 theorems passed the standard-axiom audit. [Every-prime theorem](AllPrimes.lean#L218) · [Derived-subgroup witnesses](AllPrimes.lean#L127)
