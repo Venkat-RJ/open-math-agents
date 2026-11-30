@@ -2,7 +2,7 @@
 
 Antti Karttunen introduced OEIS A235146 in 2014. Its published table runs from index 0 through 8 and credits Michel Marcus for indices 5 through 8. The table below extends those values. Each linked Lean file proves that the indicated input takes exactly that many steps to reach a cycle and that every smaller input takes fewer steps. [OEIS entry and attribution](https://raw.githubusercontent.com/oeis/oeisdata/main/seq/A235/A235146.seq)
 
-In one step, factor the input, reverse the binary digits of each odd prime factor, and multiply with the original multiplicities. For example, the record at index 12 is 114,971,972,953. Reversing its binary digits gives 83,031,975,019. Indices 9, 12, and 15 each refute the proposed inequality that the reversal of each positive record is larger. [Original disproof and review](https://github.com/lefttosolve2/open-math-agents/pull/136611)
+In one step, factor the input, reverse the binary digits of each odd prime factor, and multiply with the original multiplicities. For example, the record at index 12 is 114,971,972,953. Reversing its binary digits gives 83,031,975,019. Indices 9, 12, 15, and 16 each refute the proposed inequality that the reversal of each positive record is larger. [Original disproof and review](https://github.com/lefttosolve2/open-math-agents/pull/136611)
 
 | Preperiod | Least input | Binary reversal | Lean proof |
 | ---: | ---: | ---: | --- |
@@ -13,6 +13,10 @@ In one step, factor the input, reverse the binary digits of each odd prime facto
 | 13 | 875,550,578,491 | 948,810,767,315 | [Proof](Index13.lean) |
 | 14 | 3,920,224,684,927 | 4,377,752,892,455 | [Proof](Index14.lean) |
 | 15 | 56,805,452,899,997 | 50,962,920,904,051 | [Proof](Index15.lean) |
+| 16 | 300,172,446,045,313 | 284,027,264,499,985 | [Proof](Index16.lean) |
+| 17 | 1,419,724,003,673,429 | 1,500,862,230,226,565 | [Proof](Index17.lean) |
+
+For a positive record a, any input b with a longer preperiod satisfies 5a < 2b and has at least two more binary digits. [Growth theorem](RecordGrowth.lean)
 
 ## Verification
 
@@ -39,4 +43,6 @@ ca7d38042f488a5a05e2d54ba81ccf8a85a73950b3ecb74bf0590ea3a4e1f27f  Index12.lean
 778d1a17b0f80f4a2ecc3b036c6d774ef46156a74aea9081e79ade489c236231  Index13.lean
 bcdde141eb47692f606cbde20261952056270fb62758e00c501fec4dfe63347f  Index14.lean
 5e3ed28e05101ec65e09a7ed43e5caaf3692de9915a55ec3c55c88af2d30d6a6  Index15.lean
+3890c60cd91128bc40c7814104da6a7b4d033576141ce7cd6865a5ee6f7ac680  Index16.lean
+2cb7c23b60268ace1f0a428a16e340b22709ed11503e6b184f3556ba0e0977b3  Index17.lean
 ```
