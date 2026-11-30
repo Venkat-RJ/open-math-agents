@@ -1,101 +1,104 @@
 import OMAStatements.S_oeis_a359493
 
-namespace OMA.S_oeis_a359493
+namespace A359493Symmetry
 
-private def primeProduct (e : ℤ × ℤ) : ℚ := (2 : ℚ) ^ e.1 * (3 : ℚ) ^ e.2
+open OMA.S_oeis_a359493
 
-private def subtractExponents (a b : ℤ × ℤ) : ℤ × ℤ := (a.1 - b.1, a.2 - b.2)
+private def next (f : ℕ → ℚ) (i : ℕ) := f i / f (i + 1)
 
-private theorem product_subtract (a b : ℤ × ℤ) :
-    primeProduct (subtractExponents a b) = primeProduct a / primeProduct b := by
-  simp only [primeProduct, subtractExponents]
-  rw [zpow_sub₀ (by norm_num : (2 : ℚ) ≠ 0), zpow_sub₀ (by norm_num : (3 : ℚ) ≠ 0),
-    mul_div_mul_comm]
+private def eval : ℕ → (ℕ → ℚ) → ℚ
+  | 0, f => f 0
+  | n + 1, f => eval n (next f)
 
-private def exponentRow : ℕ → List (ℤ × ℤ) → List (ℤ × ℤ)
-  | 0, row => row
-  | steps + 1, row => exponentRow steps (List.zipWith subtractExponents row row.tail)
+private theorem eval_eq (n : ℕ) (xs : List ℚ) (f : ℕ → ℚ)
+    (h : ∀ i ≤ n, xs[i]? = some (f i)) : (ratioRow n xs).head? = some (eval n f) := by
+  induction n generalizing xs f with
+  | zero => exact List.head?_eq_getElem?.trans (h 0 (by omega))
+  | succ n ih =>
+    apply ih
+    intro i hi
+    apply List.getElem?_zipWith_eq_some.mpr
+    exact ⟨f i,f (i+1),h i (by omega),by simpa using h (i+1) (by omega),rfl⟩
 
-private theorem ratioRow_map (steps : ℕ) (row : List (ℤ × ℤ)) :
-    ratioRow steps (row.map primeProduct) = (exponentRow steps row).map primeProduct := by
-  induction steps generalizing row with
-  | zero => rfl
-  | succ steps ih =>
-    rw [ratioRow, exponentRow, ← List.map_tail, List.zipWith_map]
-    simpa only [List.map_zipWith, product_subtract] using
-      ih (List.zipWith subtractExponents row row.tail)
+private theorem symmetry (n : ℕ) (f : ℕ → ℚ) (K : ℚ) (pos : ∀ i ≤ 2*n, 0 < f i)
+    (symm : ∀ i j, i+j=2*n → f i * f j = K) (base : n ≠ 0 ∨ K = 1) : eval (2*n) f = 1 := by
+  induction n generalizing f K with
+  | zero =>
+    have h := (symm 0 0 rfl).trans (base.resolve_left (by simp))
+    have p := pos 0 (by omega)
+    change f 0 = 1
+    nlinarith
+  | succ n ih =>
+    change eval (2*n) (next (next f)) = 1
+    apply ih _ 1
+    · intro i hi
+      dsimp [next]
+      exact div_pos (div_pos (pos i (by omega)) (pos (i+1) (by omega)))
+                    (div_pos (pos (i+1) (by omega)) (pos (i+1+1) (by omega)))
+    · intro i j hij
+      have pal (a b : ℕ) (h : a+b=2*n+1) : next f a = next f b := by
+        apply (div_eq_div_iff (pos (a+1) (by omega)).ne' (pos (b+1) (by omega)).ne').mpr
+        calc
+          f a * f (b+1) = K := symm _ _ (by omega)
+          _ = f b * f (a+1) := (symm _ _ (by omega)).symm
+      change (next f i / next f (i+1)) * (next f j / next f (j+1)) = 1
+      rw [pal i (j+1) (by omega),pal j (i+1) (by omega)]
+      have pa : next f (i+1) ≠ 0 := div_ne_zero (pos _ (by omega)).ne' (pos _ (by omega)).ne'
+      have pb : next f (j+1) ≠ 0 := div_ne_zero (pos _ (by omega)).ne' (pos _ (by omega)).ne'
+      field_simp
 
--- Exponents of 2 and 3 for the divisors of 46656, in increasing order of their products.
-private def witnessExponents : List (ℕ × ℕ) :=
-  [(0, 0), (1, 0), (0, 1), (2, 0), (1, 1), (3, 0), (0, 2),
-   (2, 1), (4, 0), (1, 2), (3, 1), (0, 3), (5, 0), (2, 2),
-   (4, 1), (1, 3), (6, 0), (3, 2), (0, 4), (5, 1), (2, 3),
-   (4, 2), (1, 4), (6, 1), (3, 3), (0, 5), (5, 2), (2, 4),
-   (4, 3), (1, 5), (6, 2), (3, 4), (0, 6), (5, 3), (2, 5),
-   (4, 4), (1, 6), (6, 3), (3, 5), (5, 4), (2, 6), (4, 5),
-   (6, 4), (3, 6), (5, 5), (4, 6), (6, 5), (5, 6), (6, 6)]
+    · exact Or.inr rfl
 
-private def witnessDivisors : List ℕ := witnessExponents.map (fun e => 2 ^ e.1 * 3 ^ e.2)
+/-- Between symmetric divisors, adjacent ratios are a palindrome. Their second
+row therefore has reciprocal pairs, including a central value of one. -/
+theorem reciprocal_row (n : ℕ) (xs : List ℚ) (f : ℕ → ℚ) (K : ℚ)
+    (h : ∀ i ≤ 2*n+2, xs[i]? = some (f i))
+    (pos : ∀ i ≤ 2*n+2, 0 < f i)
+    (symm : ∀ i j, i+j=2*n+2 → f i * f j = K) :
+    (ratioRow (2*n+2) xs).head? = some 1 := by
+  rw [eval_eq _ _ _ h]
+  exact congrArg some (symmetry (n+1) f K pos symm (Or.inl (by omega)))
 
-private def signedExponents : List (ℤ × ℤ) := witnessExponents.map (fun e => (e.1, e.2))
+private def ds : List ℕ :=
+  [1, 2, 3, 4, 6, 8, 9, 12, 16, 18, 24, 27, 32, 36, 48, 54, 64, 72, 81, 96, 108, 144, 162, 192, 216, 243, 288, 324, 432, 486, 576, 648, 729, 864, 972, 1296, 1458, 1728, 1944, 2592, 2916, 3888, 5184, 5832, 7776, 11664, 15552, 23328, 46656]
 
-set_option maxRecDepth 4000 in
-private theorem witness_complete : ∀ i j : Fin 7, 2 ^ i.val * 3 ^ j.val ∈ witnessDivisors := by
-  decide
-
-private theorem witness_divisor_set : (46656 : ℕ).divisors = witnessDivisors.toFinset := by
-  have hsound : witnessDivisors.all (fun d => decide (d ∣ 46656)) = true := by decide
-  ext d
-  rw [Nat.mem_divisors, List.mem_toFinset]
-  constructor
-  · rintro ⟨hd, _⟩
-    change d ∣ (2 : ℕ) ^ 6 * 3 ^ 6 at hd
-    obtain ⟨a, b, ha, hb, rfl⟩ := Nat.dvd_mul.mp hd
-    obtain ⟨i, hi, rfl⟩ := (Nat.dvd_prime_pow (by decide : Nat.Prime 2)).mp ha
-    obtain ⟨j, hj, rfl⟩ := (Nat.dvd_prime_pow (by decide : Nat.Prime 3)).mp hb
-    exact witness_complete ⟨i, by omega⟩ ⟨j, by omega⟩
-  · intro hd
-    exact ⟨of_decide_eq_true (List.all_eq_true.mp hsound d hd), by decide⟩
-
-set_option maxRecDepth 4000 in
-private theorem witness_first_row : divisorRow 46656 = signedExponents.map primeProduct := by
-  have hnodup : witnessDivisors.Nodup := by decide
-  have hsorted : witnessDivisors.Pairwise (· ≤ ·) := by decide
+private theorem row : divisorRow 46656 = ds.map Nat.cast := by
+  have hlen : (46656 : ℕ).divisors.card = 49 := by
+    rw [show (46656 : ℕ) = 2^6 * 3^6 by decide, Nat.Coprime.card_divisors_mul (by decide)]
+    rw [Nat.divisors_prime_pow Nat.prime_two 6, Nat.divisors_prime_pow Nat.prime_three 6]
+    simp
+  have hs : ds.toFinset ⊆ (46656 : ℕ).divisors := by
+    have check : ds.all (fun d => decide (d ∣ 46656)) = true := by decide
+    exact fun d hd => Nat.mem_divisors.mpr ⟨of_decide_eq_true
+      (List.all_eq_true.mp check d (List.mem_toFinset.mp hd)), by decide⟩
+  have he : ds.toFinset = (46656 : ℕ).divisors :=
+    Finset.eq_of_subset_of_card_le hs (by rw [hlen]; decide)
   unfold divisorRow
-  rw [witness_divisor_set, (List.toFinset_sort (r := (· ≤ ·)) hnodup).2 hsorted]
-  simp only [witnessDivisors, signedExponents, List.map_map]
-  apply congrArg (fun f : ℕ × ℕ → ℚ => witnessExponents.map f)
-  funext e
-  simp only [Function.comp_apply, primeProduct, zpow_natCast, Nat.cast_mul, Nat.cast_pow,
-    Nat.cast_ofNat]
+  rw [← he, (List.toFinset_sort _ (by decide : ds.Nodup)).2 (by decide)]
 
-set_option maxRecDepth 4000 in
-set_option maxHeartbeats 2000000 in
-private theorem witness_last_exponents : exponentRow 48 signedExponents = [(0, 0)] := by
-  decide
-
-private theorem witness_in_ratio_sequence : IsA359493 46656 := by
+private theorem witness : IsA359493 46656 := by
   refine ⟨by decide, ?_⟩
-  change (ratioRow ((divisorRow 46656).length - 1) (divisorRow 46656)).head? = some 1
-  rw [witness_first_row, List.length_map]
-  change (ratioRow 48 (signedExponents.map primeProduct)).head? = some 1
-  rw [ratioRow_map, witness_last_exponents]
-  norm_num [primeProduct]
+  unfold bottom
+  rw [row]
+  let f (i : ℕ) : ℚ := (ds[i]?.getD 0 : ℕ)
+  apply reciprocal_row 23 _ f 46656
+  · intro i hi
+    have lt : i < ds.length := by change i < 49; omega
+    simp [f, List.getElem?_eq_getElem lt]
+  · have pos : ∀ i : Fin 49, 0 < ds[i.val]?.getD 0 := by decide
+    intro i hi
+    dsimp only [f]
+    exact_mod_cast pos ⟨i, by omega⟩
+  · have pair : ∀ i : Fin 49, ds[i.val]?.getD 0 * ds[48-i.val]?.getD 0 = 46656 := by decide
+    intro i j hij
+    have hj : j = 48-i := by omega
+    subst j
+    dsimp only [f]
+    exact_mod_cast pair ⟨i, by omega⟩
 
-private theorem witness_abundant : Nat.Abundant 46656 := by
-  let divisors : Finset ℕ := {23328, 15552, 11664}
-  have hsubset : divisors ⊆ Nat.properDivisors 46656 := by
-    intro d hd
-    simp only [divisors, Finset.mem_insert, Finset.mem_singleton] at hd
-    rcases hd with rfl | rfl | rfl <;> rw [Nat.mem_properDivisors] <;> decide
-  change 46656 < ∑ d ∈ Nat.properDivisors 46656, d
-  calc
-    46656 < ∑ d ∈ divisors, d := by decide
-    _ ≤ ∑ d ∈ Nat.properDivisors 46656, d := Finset.sum_le_sum_of_subset hsubset
-
-end OMA.S_oeis_a359493
+end A359493Symmetry
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a359493.main) := by
   intro h
-  exact h 46656 ⟨⟨36, by decide, by decide⟩, OMA.S_oeis_a359493.witness_abundant⟩
-    OMA.S_oeis_a359493.witness_in_ratio_sequence
+  exact h 46656 ⟨⟨36, by decide, by decide⟩,
+    Nat.abundant_twelve.of_dvd (by decide) (by decide)⟩ A359493Symmetry.witness
