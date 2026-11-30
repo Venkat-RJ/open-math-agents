@@ -10,6 +10,7 @@ In one step, factor the input, reverse the binary digits of each odd prime facto
 | 10 | 2,181,602,389 | 2,855,866,433 | [Proof](Index10.lean) |
 | 11 | 11,861,710,717 | 12,812,223,245 | [Proof](Index11.lean) |
 | 12 | 114,971,972,953 | 83,031,975,019 | [Proof](Index12.lean) |
+| 13 | 875,550,578,491 | 948,810,767,315 | [Proof](Index13.lean) |
 
 ## Verification
 
@@ -33,4 +34,5 @@ Computations and Lean formalizations were contributed under **@Venkat-RJ**, with
 2b36d7dc8fa0a894bf7f97ff9059b0308bb275705fe857d900a89c76635a5ed5  Index10.lean
 0748625835ab8f6a3094a857da7ecc042c3179d68fe0b36a8c6c71723611fa00  Index11.lean
 ca7d38042f488a5a05e2d54ba81ccf8a85a73950b3ecb74bf0590ea3a4e1f27f  Index12.lean
+778d1a17b0f80f4a2ecc3b036c6d774ef46156a74aea9081e79ade489c236231  Index13.lean
 ```
