@@ -2,35 +2,37 @@ import OMAStatements.S_oeis_a000188
 
 open Finset
 
+-- Reflect the positive square root of n * k to a residue in [0, n).
 theorem OMA.solution : type_of% @OMA.S_oeis_a000188.main := by
   intro n hn
-  obtain ⟨r, q, rfl, hr⟩ := Nat.sq_mul_squarefree n
-  have hq : 0 < q := Nat.pos_of_ne_zero (by rintro rfl; simp at hn)
-  have hr0 : 0 < r := Nat.pos_of_ne_zero (by rintro rfl; simp at hn)
-  have K (x) (h : q ^ 2 * r ∣ x * x) : q * r ∣ x := by
-    obtain ⟨y, rfl⟩ := (Nat.pow_dvd_pow_iff two_ne_zero).1 (show q ^ 2 ∣ x ^ 2 from (Dvd.intro r rfl).trans (by rwa [sq x]))
-    exact mul_dvd_mul_left q ((hr.dvd_pow_iff_dvd two_ne_zero).1
-      ((Nat.mul_dvd_mul_iff_left (pow_pos hq 2)).1 (by convert h using 1; ring)))
-  rw [show (range (q ^ 2 * r)).filter (fun x => x * x % (q ^ 2 * r) = 0) = (range q).image (q * r * ·) by
-      ext x
-      simp only [mem_filter, mem_range, mem_image, ← Nat.dvd_iff_mod_eq_zero]
-      constructor
-      · rintro ⟨hx, h⟩
-        obtain ⟨y, rfl⟩ := K x h
-        exact ⟨y, by nlinarith, rfl⟩
-      · rintro ⟨y, hy, rfl⟩
-        exact ⟨by nlinarith, r * y ^ 2, by ring⟩,
-    show (Icc 1 (q ^ 2 * r)).filter (fun k => IsSquare (q ^ 2 * r * k)) = (Icc 1 q).image (fun m => r * m ^ 2) by
-      ext k
-      simp only [mem_filter, mem_Icc, mem_image]
-      constructor
-      · rintro ⟨⟨hk1, hk2⟩, u, hu⟩
-        obtain ⟨w, rfl⟩ := K u ⟨k, hu.symm⟩
-        obtain rfl : k = r * w ^ 2 := Nat.eq_of_mul_eq_mul_left (show 0 < q ^ 2 * r by positivity) (by rw [hu]; ring)
-        exact ⟨w, ⟨Nat.pos_of_ne_zero (by rintro rfl; simp at hk1),
-          (Nat.pow_le_pow_iff_left two_ne_zero).1 (Nat.le_of_mul_le_mul_left (by rwa [mul_comm (q ^ 2)] at hk2) hr0)⟩, rfl⟩
-      · rintro ⟨m, ⟨hm1, hm2⟩, rfl⟩
-        exact ⟨⟨Nat.mul_pos hr0 (by positivity), by nlinarith [Nat.pow_le_pow_left hm2 2]⟩, q * m * r, by ring⟩,
-    card_image_of_injective _ (mul_right_injective₀ (by positivity)),
-    card_image_of_injective _ fun a b h => Nat.pow_left_injective two_ne_zero (Nat.eq_of_mul_eq_mul_left hr0 h)]
-  simp
+  let roots := (Icc 1 n).filter (fun k => IsSquare (n * k))
+  have reflect (x : ℕ) (hx : x ≤ n) : n ∣ (n - x) * (n - x) ↔ n ∣ x * x := by
+    refine Nat.ModEq.dvd_iff (Nat.modEq_iff_dvd.mpr ?_) (dvd_refl n)
+    exact ⟨2 * (x : ℤ) - n, by push_cast [Nat.cast_sub hx]; ring⟩
+  have root_spec (k : ℕ) (hk : k ∈ roots) :
+      0 < (n * k).sqrt ∧ (n * k).sqrt ≤ n ∧ (n * k).sqrt * (n * k).sqrt = n * k := by
+    obtain ⟨hk, a, ha⟩ := mem_filter.mp hk
+    obtain ⟨hk₁, hk₂⟩ := mem_Icc.mp hk
+    refine ⟨Nat.sqrt_pos.mpr (Nat.mul_pos hn hk₁), ?_, by rw [ha, Nat.sqrt_eq]⟩
+    simpa only [Nat.sqrt_eq] using Nat.sqrt_le_sqrt (Nat.mul_le_mul_left n hk₂)
+  symm
+  refine card_bij (fun k _ ↦ n - (n * k).sqrt) ?_ ?_ ?_
+  · intro k hk
+    obtain ⟨hp, hle, hs⟩ := root_spec k hk
+    exact mem_filter.mpr ⟨mem_range.mpr (by omega), Nat.dvd_iff_mod_eq_zero.mp
+      ((reflect _ hle).mpr (hs.symm ▸ dvd_mul_right n k))⟩
+  · intro k hk j hj h
+    obtain ⟨_, hk, hks⟩ := root_spec k hk
+    obtain ⟨_, hj, hjs⟩ := root_spec j hj
+    have he : (n * k).sqrt = (n * j).sqrt := by omega
+    exact Nat.eq_of_mul_eq_mul_left hn (by rw [← hks, ← hjs, he])
+  · intro x hx
+    obtain ⟨hlt, hd⟩ := mem_filter.mp hx
+    have hl := mem_range.mp hlt
+    have hp := Nat.sub_pos_of_lt hl
+    have hdiv := (reflect x hl.le).mpr (Nat.dvd_iff_mod_eq_zero.mpr hd)
+    refine ⟨(n - x) * (n - x) / n, mem_filter.mpr ⟨mem_Icc.mpr
+      ⟨Nat.div_pos (Nat.le_of_dvd (Nat.mul_pos hp hp) hdiv) hn,
+        Nat.div_le_of_le_mul (Nat.mul_le_mul (Nat.sub_le ..) (Nat.sub_le ..))⟩,
+      n - x, Nat.mul_div_cancel' hdiv⟩, ?_⟩
+    rw [Nat.mul_div_cancel' hdiv, Nat.sqrt_eq, Nat.sub_sub_self hl.le]
