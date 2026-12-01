@@ -3,7 +3,7 @@ import OMAStatements.S_mo_42084
 /-!
 The two claims are from Jeff Norden's MathOverflow question 42084.
 Holloway and Shattuck, Theorem 3.9, prove the divisibility claim by enumeration
-(https://doi.org/10.1137/140993338).
+(https://www.researchgate.net/publication/272492907_Commuting_pairs_of_functions_on_a_finite_set).
 The proof below uses translation orbits for divisibility and prime factors of
 factorials for the centralizer classification.
 -/
