@@ -1,0 +1,259 @@
+{
+  "schema": 1,
+  "validation_target": {
+    "lean": "4.33.1",
+    "mathlib_commit": "0df444a360eaa60ab8c11dca51a86af692955474",
+    "environment_source": "https://github.com/google-deepmind/formal-conjectures/tree/9097e2f90e66d2f6244209cb1c07f7120d17ec53",
+    "original_historical_per_paper_toolchain_proven": false
+  },
+  "source_delivery": "Fetch exact already-public Zenodo archives at runtime; source files are not committed to the host repository or relicensed.",
+  "upstream_statement_method": {
+    "repository": "lefttosolve2/open-math-agents",
+    "commit": "0e34eefa35fb5930241526bb4568441f7629c25b",
+    "path": "tools/check.sh",
+    "sha256": "6c797d8d6116a0fde8088d99aff05cc52e65e2a31f9d0727dec272ddd6060115"
+  },
+  "allowed_transitive_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "papers": [
+    {
+      "package_slug": "hypergraph-cycle-bases",
+      "doi": "10.5281/zenodo.24728278",
+      "statement_module": "OMAStatements.S_mo_353013",
+      "proof_module": "Verification.Hypergraph",
+      "proof_sha256": "4483e9d6d196b23f3d4c8e3d8c1b37d122187b4bde2ef58caaeafb11c77434c0",
+      "audit_path": "Audits/Hypergraph.lean",
+      "audit_declarations": [
+        "TripleCode.cardinal_three",
+        "TripleCode.simple",
+        "TripleCode.cycle_constant",
+        "TripleCode.repeat_iff",
+        "TripleCode.weight_repeat",
+        "TripleCode.optimal_exposes_minimum",
+        "TripleCode.sizes",
+        "TripleCode.decode_optimum",
+        "TripleCode.reduction",
+        "JournalAudit.hypergraph_exact_statement"
+      ],
+      "scope": "Finite binary-code/hypergraph reduction and nonempty-optimal-basis extraction; external hardness and machine-level polynomial complexity are not Lean endpoints.",
+      "released_inputs": [
+        {
+          "path": "Verification/Hypergraph.lean",
+          "archive_member": "hypergraph-cycle-bases/source/experiments/MO353013/Complete.lean",
+          "sha256": "4483e9d6d196b23f3d4c8e3d8c1b37d122187b4bde2ef58caaeafb11c77434c0",
+          "bytes": 11960,
+          "role": "proof"
+        },
+        {
+          "path": "OMAStatements/S_mo_353013.lean",
+          "archive_member": "hypergraph-cycle-bases/source/statements/mo-353013.lean",
+          "sha256": "a8a1dfa686e2b8c1a334e8ba06763e449e15842b069f951ed5017feba7c79247",
+          "bytes": 4048,
+          "role": "challenge_statement"
+        },
+        {
+          "path": "source-notices/hypergraph-cycle-bases/RIGHTS_AND_NOTICES.md",
+          "archive_member": "hypergraph-cycle-bases/RIGHTS_AND_NOTICES.md",
+          "sha256": "26a8db5322b42cfe026b931fbc0be4dc0776e1a8baf5b47a52f8e2cd53962338",
+          "bytes": 747,
+          "role": "source_rights_notice"
+        }
+      ],
+      "released_archive": {
+        "filename": "hypergraph-cycle-bases-source.zip",
+        "bytes": 64744,
+        "sha256": "afd58cd53f51af7795f4fd0e2b1d2b69a9c3abae7abe5a13345963a0a78611cb",
+        "md5": "19429b7dd54d656cbdf813d3f82c67de",
+        "url": "https://zenodo.org/records/24728278/files/hypergraph-cycle-bases-source.zip?download=1"
+      }
+    },
+    {
+      "package_slug": "restricted-swaps",
+      "doi": "10.5281/zenodo.24729955",
+      "statement_module": "OMAStatements.S_mo_191539",
+      "proof_module": "Verification.RestrictedSwaps",
+      "proof_sha256": "b9dd45c7066a03704f488c82bb6f5ea1acc514f0123b2d3d26384ce9bd71990f",
+      "audit_path": "Audits/RestrictedSwaps.lean",
+      "audit_declarations": [
+        "NonadjacentSorting.budget_equivalence",
+        "NonadjacentSorting.pad_lower",
+        "NonadjacentSorting.pad_upper",
+        "NonadjacentSorting.separators_lower",
+        "NonadjacentSorting.separators_upper",
+        "NonadjacentSorting.half_budget_reduction",
+        "NonadjacentSorting.legal_certificate",
+        "NonadjacentSorting.half_length_sorting",
+        "NonadjacentSorting.clique_reduction",
+        "NonadjacentSorting.clique_output_length",
+        "JournalAudit.restricted_sortable_matches",
+        "JournalAudit.restricted_answer_bridge"
+      ],
+      "scope": "Exact finite answer-preserving reduction and explicit length/certificate bounds. The challenge's InNP Language and NPHard Language propositions are not established by this archived experiment.",
+      "released_inputs": [
+        {
+          "path": "Verification/RestrictedSwaps.lean",
+          "archive_member": "restricted-swaps/source/experiments/MO191539/CliqueReduction.lean",
+          "sha256": "b9dd45c7066a03704f488c82bb6f5ea1acc514f0123b2d3d26384ce9bd71990f",
+          "bytes": 32155,
+          "role": "proof"
+        },
+        {
+          "path": "OMAStatements/S_mo_191539.lean",
+          "archive_member": "restricted-swaps/source/statements/mo-191539.lean",
+          "sha256": "1231696c45c83ea2d1e1a0e3e0b59256f049cee429027a840d7b1098d2695146",
+          "bytes": 2166,
+          "role": "challenge_statement"
+        },
+        {
+          "path": "source-notices/restricted-swaps/RIGHTS_AND_NOTICES.md",
+          "archive_member": "restricted-swaps/RIGHTS_AND_NOTICES.md",
+          "sha256": "26a8db5322b42cfe026b931fbc0be4dc0776e1a8baf5b47a52f8e2cd53962338",
+          "bytes": 747,
+          "role": "source_rights_notice"
+        }
+      ],
+      "released_archive": {
+        "filename": "restricted-swaps-source.zip",
+        "bytes": 85424,
+        "sha256": "38d3dbef26fb5e285303d1b57adbff179647d4338a04bb3162b059aaede054a7",
+        "md5": "80fec40959af0ff30de698fea8f96e19",
+        "url": "https://zenodo.org/records/24729955/files/restricted-swaps-source.zip?download=1"
+      }
+    },
+    {
+      "package_slug": "balanced-grids",
+      "doi": "10.5281/zenodo.24727398",
+      "statement_module": "OMAStatements.S_mo_141686",
+      "proof_module": "Verification.BalancedGrids",
+      "proof_sha256": "ec05b11aa1e8fa5b86e32653adf1b6d8a9981b486c6bf324762ee4b563daa4b7",
+      "audit_path": "Audits/BalancedGrids.lean",
+      "audit_declarations": [
+        "RectangularIndependence.minority_pairs",
+        "RectangularIndependence.rectangle_upper",
+        "RectangularIndependence.rectangle_lower",
+        "RectangularIndependence.rectangle_maximum",
+        "ToroidalIndependence.cycle_cap",
+        "ToroidalIndependence.full_alternates",
+        "ToroidalIndependence.Plane.growth",
+        "ToroidalIndependence.Plane.projection_area",
+        "ToroidalIndependence.axes",
+        "ToroidalIndependence.expansion_bound",
+        "ToroidalIndependence.torus_lower",
+        "ToroidalIndependence.torus_upper",
+        "ToroidalIndependence.torus_maximum",
+        "OMA.solution",
+        "JournalAudit.balanced_exact_statement"
+      ],
+      "scope": "Both exact greatest attainable total cardinalities for positive even grids, including transposition and simple periodic sides of length two; no novelty certification.",
+      "released_inputs": [
+        {
+          "path": "Verification/BalancedGrids.lean",
+          "archive_member": "balanced-grids/source/proofs/mo-141686.lean",
+          "sha256": "ec05b11aa1e8fa5b86e32653adf1b6d8a9981b486c6bf324762ee4b563daa4b7",
+          "bytes": 50265,
+          "role": "proof"
+        },
+        {
+          "path": "OMAStatements/S_mo_141686.lean",
+          "archive_member": "balanced-grids/source/statements/mo-141686.lean",
+          "sha256": "37f1e342ae698250762c60e9ccb4360ca26ce48995a959166605e2171a271928",
+          "bytes": 1956,
+          "role": "challenge_statement"
+        },
+        {
+          "path": "source-notices/balanced-grids/RIGHTS_AND_NOTICES.md",
+          "archive_member": "balanced-grids/RIGHTS_AND_NOTICES.md",
+          "sha256": "578c1954baf8d06094211c8207082690e780f1c7fa09e10beb7dc6e708f116ce",
+          "bytes": 1088,
+          "role": "source_rights_notice"
+        },
+        {
+          "path": "source-notices/balanced-grids/LICENSE",
+          "archive_member": "balanced-grids/source/third-party/LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "bytes": 11358,
+          "role": "source_license"
+        },
+        {
+          "path": "source-notices/balanced-grids/NOTICE",
+          "archive_member": "balanced-grids/source/third-party/NOTICE",
+          "sha256": "0860557a923dd5f18620ae27c5c5d1e8d65f57f1c8bacccc069a4151de155dfc",
+          "bytes": 1415,
+          "role": "source_license"
+        }
+      ],
+      "released_archive": {
+        "filename": "balanced-grids-source.zip",
+        "bytes": 229483,
+        "sha256": "53c2340aa924671337e5958febec0ce7f9d88bd75d232669171e494d00418c9b",
+        "md5": "5c0eb9f5a7e7013c226570e651d7201e",
+        "url": "https://zenodo.org/records/24727398/files/balanced-grids-source.zip?download=1"
+      }
+    }
+  ],
+  "inputs": [
+    {
+      "path": "Audits/BalancedGrids.lean",
+      "sha256": "aeb5b507f0c22e62b3f8abdc2ad93ef761ac73fd0ef589f77abaa6cb6222a65e",
+      "bytes": 1806,
+      "role": "audit_harness"
+    },
+    {
+      "path": "Audits/Hypergraph.lean",
+      "sha256": "a1104ea73f83b9eb229e055b43d05701a5e6aec8bd95dab348a90c9049bd6499",
+      "bytes": 1098,
+      "role": "audit_harness"
+    },
+    {
+      "path": "Audits/RestrictedSwaps.lean",
+      "sha256": "afff6fde46691518a6680cb97c1a4d9810c0fbc629074d289122bb061ecb0c9f",
+      "bytes": 1872,
+      "role": "audit_harness"
+    },
+    {
+      "path": "README.md",
+      "sha256": "fe1a2f94aea59ab7729090220a5a95f4f26214d5b8f706528619d3201ea0d694",
+      "bytes": 4920,
+      "role": "verification_input"
+    },
+    {
+      "path": "environment/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358,
+      "role": "verification_input"
+    },
+    {
+      "path": "environment/lake-manifest.json",
+      "sha256": "c8ffc0d59f492007162fe54c68396e4b9f2f305fcf69210a7fbaf0b18fcd8cd9",
+      "bytes": 3152,
+      "role": "verification_input"
+    },
+    {
+      "path": "environment/lakefile.toml",
+      "sha256": "738c804c3de5a7e7146e87ae08e0274dd117d52f477e08cd3dd9f3260cdc579c",
+      "bytes": 2409,
+      "role": "verification_input"
+    },
+    {
+      "path": "environment/lean-toolchain",
+      "sha256": "3aac669c7a910ec2389f4e4f921b605adf6ebf2d1e0c9b9cd0be4d33f3f5db71",
+      "bytes": 25,
+      "role": "verification_input"
+    },
+    {
+      "path": "provision_and_run.sh",
+      "sha256": "0b768e7ae1953c7f3261fe5a1e313bca169b77b81dc851b8239581c9d3c5ad8a",
+      "bytes": 1050,
+      "role": "verification_input"
+    },
+    {
+      "path": "run_checks.py",
+      "sha256": "b874d8d5bc130b64c65758b682b7f75d5c3cd3f1ba3dbbf749cf74dca15ed5aa",
+      "bytes": 12791,
+      "role": "verification_input"
+    }
+  ]
+}
