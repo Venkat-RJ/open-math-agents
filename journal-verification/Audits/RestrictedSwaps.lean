@@ -1,7 +1,6 @@
 import OMAStatements.S_mo_191539
 import Verification.RestrictedSwaps
 
-set_option pp.width 100000
 
 theorem JournalAudit.restricted_sortable_matches (w : List ℕ) :
     _root_.NonadjacentSorting.sortWord w ↔ _root_.OMA.S_mo_191539.Sortable w := Iff.rfl

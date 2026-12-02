@@ -197,20 +197,20 @@
   "inputs": [
     {
       "path": "Audits/BalancedGrids.lean",
-      "sha256": "aeb5b507f0c22e62b3f8abdc2ad93ef761ac73fd0ef589f77abaa6cb6222a65e",
-      "bytes": 1806,
+      "sha256": "f36217d7bcd072f15d9f1c6229dc05fbe8cf9529566b4d13572ab8d1744bfb11",
+      "bytes": 1779,
       "role": "audit_harness"
     },
     {
       "path": "Audits/Hypergraph.lean",
-      "sha256": "a1104ea73f83b9eb229e055b43d05701a5e6aec8bd95dab348a90c9049bd6499",
-      "bytes": 1098,
+      "sha256": "f383c277a9917cc216b33fb0c42422175019e26d9b129bf11666d4efe5714b08",
+      "bytes": 1071,
       "role": "audit_harness"
     },
     {
       "path": "Audits/RestrictedSwaps.lean",
-      "sha256": "afff6fde46691518a6680cb97c1a4d9810c0fbc629074d289122bb061ecb0c9f",
-      "bytes": 1872,
+      "sha256": "7af8f360a2da38304d5930b40e29d563d289f5cffd6fbb866871efb406e9510b",
+      "bytes": 1845,
       "role": "audit_harness"
     },
     {

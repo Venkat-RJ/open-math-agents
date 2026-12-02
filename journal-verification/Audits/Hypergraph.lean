@@ -1,7 +1,6 @@
 import OMAStatements.S_mo_353013
 import Verification.Hypergraph
 
-set_option pp.width 100000
 
 theorem JournalAudit.hypergraph_exact_statement : type_of% @_root_.OMA.S_mo_353013.main :=
   @_root_.TripleCode.reduction

@@ -1,7 +1,6 @@
 import OMAStatements.S_mo_141686
 import Verification.BalancedGrids
 
-set_option pp.width 100000
 
 theorem JournalAudit.balanced_exact_statement : type_of% @_root_.OMA.S_mo_141686.main :=
   @_root_.OMA.solution
